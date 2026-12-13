@@ -365,7 +365,7 @@ function copyText(t, btn, label) {
 }
 mermaid.initialize({ startOnLoad:false, theme:'dark', securityLevel:'strict',
   themeVariables:{ primaryColor:'#2a1a0c', primaryBorderColor:'#ff8a1f', primaryTextColor:'#e9e7e4', lineColor:'#ff8a1f', fontSize:'14px', fontFamily:'Segoe UI' },
-  flowchart:{ padding:18 } });
+  htmlLabels:false, flowchart:{ padding:18, htmlLabels:false } });
 async function drawMermaid(el) {
   el.dataset.src = el.textContent.trim();
   try { await mermaid.run({ nodes: [el] }); }
@@ -704,6 +704,8 @@ $('yeter').onclick = () => {
 play();
 </script>
 <script src="i18n.js"></script>
+<script src="sayfalar.js"></script>
+<script src="isaret.js"></script>
 <script src="pano.js"></script>
 </body>
 </html>

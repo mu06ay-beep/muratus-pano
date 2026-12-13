@@ -41,7 +41,44 @@
     catch (e) { upd.textContent = T('Hata') + ': ' + e.message; upd.disabled = false; }
   };
 
-  /* ---------- Ana sekme ---------- */
+  /* ---------- Şema: sekme görünür olunca çiz (gizli sekmede ölçü yanlış çıkar), taşarsa yeniden çiz ---------- */
+  const tasiyor = m => [...m.querySelectorAll('g.node')].some(g => {
+    const r = g.querySelector('rect, polygon, circle, path'), y = g.querySelector('text, foreignObject span');
+    if (!r || !y) return false;
+    const a = r.getBoundingClientRect(), b = y.getBoundingClientRect();
+    return b.width > 0 && (b.left < a.left - 1 || b.right > a.right + 1);
+  });
+  const semaCiz = async (m, deneme = 0) => {
+    try { await document.fonts.ready; } catch (e) { }
+    m.removeAttribute('data-processed'); m.textContent = m.dataset.kaynak;
+    await drawMermaid(m);
+    if (deneme < 3 && tasiyor(m)) setTimeout(() => semaCiz(m, deneme + 1), 400 * (deneme + 1));
+  };
+  let kuyruk = Promise.resolve();
+  const ciz = t => t && t === active && t.body.querySelectorAll('.mermaid[data-bekle]').forEach(m => {
+    delete m.dataset.bekle; kuyruk = kuyruk.then(() => semaCiz(m)).catch(() => { });
+  });
+  function semaHazirla(root) {
+    root.querySelectorAll('.mermaid').forEach(m => { m.dataset.kaynak = m.textContent.trim(); m.dataset.bekle = '1'; });
+    const t = tabs.find(x => x.body === root || x.body.contains(root));
+    setTimeout(() => ciz(t), 150);
+  }
+  const eskiActivate = activate;
+  activate = function (t) { const r = eskiActivate.apply(this, arguments); setTimeout(() => ciz(t), 150); return r; };
+
+  /* ---------- Yardım sekmesi (? düğmesi) ---------- */
+  const SAYFA = [
+    `<b>+ Yeni sayfa</b> boş bir sayfa açar; başlığı yazınca sekmenin adı olur.`,
+    `Yazdıklarınız kendiliğinden kaydedilir; Pano'yu kapatıp açınca sayfalar yerinde durur.`,
+    `Üstteki düğmelerle kalın yazı, başlık, liste ve işaretlenebilir yapılacaklar eklenir.`,
+    `Dolu bir sayfayı ✕ ile kapatırsanız sağdaki Kayıtlı Notlar'a geçer, kaybolmaz.`,
+  ];
+  const FARE = [
+    `Muratus Fare anlatırken Pano'nun içindeki kutuları turuncu işaretler ve o yere kendisi kaydırır.`,
+    `Alttaki kutuya bir <b>YouTube linki</b> yapıştırırsanız videonun altyazısı dakikalara bölünmüş halde yeni sekmede açılır.`,
+    `Sonra Muratus Fare'ye <b>"panoda anlat"</b> deyin: videoda ne anlatıldığını kısa bir özet ve şema olarak açar.`,
+    `Pencereyi kapatınca Pano saatin yanındaki simgeye iner. Simgeye sağ tıklayınca <b>Windows ile başlasın</b> ve <b>Tamamen kapat</b> çıkar.`,
+  ];
   const NASIL = [
     `Bir şey sorarsınız; Muratus Fare anlatımını <b>Pano › Gelen</b> klasörüne yazar, burada yeni sekme olarak açılır.`,
     `Sekme siz <b>✕</b> ile kapatana kadar kalır; kapatınca Arşiv'e gider.`,
@@ -51,37 +88,51 @@
     `<b>🌙 Bugün yeter</b> günün kısa özetini <b>Gün Sonu</b> klasörüne yazar; <b>📘 İlk bak</b> kuralları ve son özeti gösterir.`,
   ];
   const ml = s => '"' + T(s).replace(/"/g, "'") + '"';
-  main.body.innerHTML = `
-    <div class="full rise"><h1>Muratus Pano</h1><div class="meta"></div></div>
-    <div class="blk rise"><button class="cp">${T('Kopyala')}</button><h3>${T('Nasıl çalışır')}</h3><ul>
-      ${NASIL.map(s => '<li>' + T(s) + '</li>').join('\n      ')}
-    </ul></div>
-    <div class="blk rise"><h3>${T('Klasörler')}</h3><div class="modes">
-      <button class="mode" data-k="gelen">📥 Gelen</button><button class="mode" data-k="ekler">📎 Ekler</button>
-      <button class="mode" data-k="giden">📤 Giden</button><button class="mode" data-k="gunluk">📅 Günlük</button>
-      <button class="mode" data-k="gunsonu">🌙 Gün Sonu</button><button class="mode" data-k="os">🧠 mu-ra OS</button></div>
-      <p class="meta" style="margin-top:12px">${T("Güncelleme GitHub'dan kendiliğinden kontrol edilir.")} <span class="flink" id="updChk">${T('Şimdi bak')}</span> <span id="updRes"></span></p></div>
-    <div class="blk full rise"><button class="cp">${T('Kopyala')}</button><h3>${T('Akış')}</h3><div class="mermaid">
-flowchart LR
-  A([${ml('Siz sorarsınız')}]) --> B[${ml("Muratus Fare Gelen'e yazar")}]
-  B --> C[${ml('Pano yeni sekme açar')}]
-  C --> D{${ml('Beğendiniz mi?')}}
-  D -- ${ml('Notlara kaydet')} --> E["mu-ra OS › Günlük"]
-  F([${ml('Bugün yeter')}]) --> G[${ml('Gün sonu özeti')}]
-  G --> H([${ml('Ertesi gün: İlk bak')}])
-    </div></div>`;
-  main.body.querySelector('.meta').textContent = 'v' + veri.surum + ' · ' + T('klasör') + ': ' + veri.yollar.os;
-  const hk = document.createElement('div'); hk.className = 'blk full rise';
-  hk.innerHTML = '<h3>' + T('Hakkında') + '</h3><p>Muratus Pano v' + veri.surum + ' · © 2026 mu06ay-beep · GPL-3.0</p>' +
-    '<p data-noi18n>Based on Muratus Pano by mu06ay-beep · <span class="flink" id="repoLink">github.com/mu06ay-beep/muratus-pano</span></p>';
-  main.body.appendChild(hk);
-  hk.querySelector('#repoLink').onclick = () => window.open('https://github.com/mu06ay-beep/muratus-pano');
-  main.body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => api.klasorAc(b.dataset.k));
-  main.body.querySelectorAll('.mermaid').forEach(drawMermaid);
-  $('updChk').onclick = async () => {
-    $('updRes').textContent = T('bakılıyor…');
-    const r = await api.guncellemeKontrol();
-    $('updRes').textContent = r.hata ? T('bakılamadı') + ' (' + r.hata + ')' : r.guncel ? '✔ ' + T('güncel') + ' (v' + r.surum + ')' : T('yeni sürüm var') + ': v' + r.surum;
+  function yardimDoldur(t) {
+    t.body.innerHTML = `
+      <div class="full rise"><h1>${T('Nasıl kullanılır')}</h1><div class="meta"></div></div>
+      <div class="blk rise"><button class="cp">${T('Kopyala')}</button><h3>${T('Sayfalar')}</h3><ul>
+        ${SAYFA.map(s => '<li>' + T(s) + '</li>').join('\n      ')}
+      </ul></div>
+      <div class="blk rise"><button class="cp">${T('Kopyala')}</button><h3>${T('Muratus Fare ile')}</h3><ul>
+        ${FARE.map(s => '<li>' + T(s) + '</li>').join('\n      ')}
+      </ul></div>
+      <div class="blk rise"><button class="cp">${T('Kopyala')}</button><h3>${T('Nasıl çalışır')}</h3><ul>
+        ${NASIL.map(s => '<li>' + T(s) + '</li>').join('\n      ')}
+      </ul></div>
+      <div class="blk rise"><h3>${T('Klasörler')}</h3><div class="modes">
+        <button class="mode" data-k="gelen">📥 Gelen</button><button class="mode" data-k="ekler">📎 Ekler</button>
+        <button class="mode" data-k="giden">📤 Giden</button><button class="mode" data-k="gunluk">📅 Günlük</button>
+        <button class="mode" data-k="gunsonu">🌙 Gün Sonu</button><button class="mode" data-k="os">🧠 mu-ra OS</button></div>
+        <p class="meta" style="margin-top:12px">${T("Güncelleme GitHub'dan kendiliğinden kontrol edilir.")} <span class="flink" id="updChk">${T('Şimdi bak')}</span> <span id="updRes"></span></p></div>
+      <div class="blk full rise"><button class="cp">${T('Kopyala')}</button><h3>${T('Akış')}</h3><div class="mermaid">
+  flowchart LR
+    A([${ml('Siz sorarsınız')}]) --> B[${ml("Muratus Fare Gelen'e yazar")}]
+    B --> C[${ml('Pano yeni sekme açar')}]
+    C --> D{${ml('Beğendiniz mi?')}}
+    D -- ${ml('Notlara kaydet')} --> E["mu-ra OS › Günlük"]
+    F([${ml('Bugün yeter')}]) --> G[${ml('Gün sonu özeti')}]
+    G --> H([${ml('Ertesi gün: İlk bak')}])
+      </div></div>`;
+    t.body.querySelector('.meta').textContent = 'v' + veri.surum + ' · ' + T('klasör') + ': ' + veri.yollar.os;
+    const hk = document.createElement('div'); hk.className = 'blk full rise';
+    hk.innerHTML = '<h3>' + T('Hakkında') + '</h3><p>Muratus Pano v' + veri.surum + ' · © 2026 mu06ay-beep · GPL-3.0</p>' +
+      '<p data-noi18n>Based on Muratus Pano by mu06ay-beep · <span class="flink" id="repoLink">github.com/mu06ay-beep/muratus-pano</span></p>';
+    t.body.appendChild(hk);
+    hk.querySelector('#repoLink').onclick = () => window.open('https://github.com/mu06ay-beep/muratus-pano');
+    t.body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => api.klasorAc(b.dataset.k));
+    semaHazirla(t.body);
+    $('updChk').onclick = async () => {
+      $('updRes').textContent = T('bakılıyor…');
+      const r = await api.guncellemeKontrol();
+      $('updRes').textContent = r.hata ? T('bakılamadı') + ' (' + r.hata + ')' : r.guncel ? '✔ ' + T('güncel') + ' (v' + r.surum + ')' : T('yeni sürüm var') + ': v' + r.surum;
+    };
+  }
+  window.yardimAc = () => {
+    let t = tabs.find(x => x.yardim);
+    if (t) { activate(t); return; }
+    t = newTab(T('Yardım'), '❔'); t.yardim = true; t.tb.dataset.noi18n = '1';
+    yardimDoldur(t);
   };
 
   /* ---------- Kopyalama: Gelen kutularında ham Markdown ---------- */
@@ -138,7 +189,7 @@ flowchart LR
       if (i < 0) b.dataset.src = intro;
       else { b.querySelector('h3').textContent = secs[i].h; b.dataset.src = secs[i].body; }
     });
-    t.body.querySelectorAll('.mermaid').forEach(drawMermaid);
+    semaHazirla(t.body);
     preKopya(t.body);
     t.body.scrollTop = 0;
     if (!f.ilk) { t.tb.classList.add('glow'); setTimeout(() => t.tb.classList.remove('glow'), 3500); }
@@ -166,9 +217,48 @@ flowchart LR
     }).catch(() => { });
   };
 
+
+  /* ---------- YouTube: altyazıyı dakikalara bölünmüş halde göster ---------- */
+  async function youtubeAc(link) {
+    const t = newTab('YouTube', '▶'); t.tb.dataset.noi18n = '1';
+    t.body.innerHTML = `<div class="full rise"><h1 data-noi18n>YouTube</h1><div class="meta" data-noi18n></div></div>`;
+    const meta = t.body.querySelector('.meta');
+    meta.textContent = '⏳ ' + T('YouTube altyazısı alınıyor') + '…';
+    let r;
+    try { r = await api.youtube(link); }
+    catch (e) {
+      const m = String(e.message || e).replace(/^Error invoking remote method 'youtube': (Error: )?/, '');
+      meta.textContent = '✕ ' + (/altyazısı yok/.test(m) ? T('Bu videonun altyazısı yok') : T('Altyazı alınamadı') + ': ' + m);
+      return;
+    }
+    if (!tabs.includes(t)) return;
+    t.title = r.baslik; t.tb.querySelector('span').textContent = '▶ ' + r.baslik;
+    if (active === t) pill.textContent = T('Şu an:') + ' ' + r.baslik;
+    const iki = n => String(n).padStart(2, '0'), dk = sn => iki(Math.floor(sn / 60)) + ':' + iki(Math.floor(sn % 60));
+    const ADIM = 120, gruplar = [];
+    for (const p of r.parcalar) { const g = Math.floor(p.s / ADIM); (gruplar[g] = gruplar[g] || []).push(p); }
+    let html = `<div class="full rise"><h1 data-noi18n></h1><div class="meta" data-noi18n></div></div>`;
+    gruplar.forEach((g, i) => { if (g) html += `<div class="blk rise" data-g="${i}"><button class="cp">${T('Kopyala')}</button><h3 data-noi18n><span class="flink"></span></h3><p data-noi18n></p></div>`; });
+    t.body.innerHTML = html;
+    t.body.querySelector('h1').textContent = r.baslik;
+    t.body.querySelector('.meta').textContent = T('Kanal') + ': ' + r.kanal + ' · ' + T('Altyazı') + ': ' + r.dil +
+      (r.otomatik ? ' (' + T('otomatik altyazı') + ')' : '') + ' · ' + T("Pano › Ekler'e kaydedildi") + ' · ' + T(`Muratus Fare'ye "panoda anlat" deyin`);
+    t.body.querySelectorAll('.blk[data-g]').forEach(b => {
+      const i = +b.dataset.g, f = b.querySelector('.flink');
+      f.textContent = dk(i * ADIM) + ' – ' + dk(i * ADIM + ADIM); f.title = T('Videoyu bu dakikadan aç');
+      f.onclick = () => window.open('https://www.youtube.com/watch?v=' + r.id + '&t=' + (i * ADIM) + 's');
+      b.querySelector('p').textContent = gruplar[i].map(p => p.t).join(' ');
+    });
+    t.body.scrollTop = 0;
+  }
   /* ---------- Yazı kutusu: Giden klasörüne ---------- */
   send = async function () {
     const v = ask.value.trim(); if (!v) return;
+    if (api.youtube && /^\S+$/.test(v) && /(youtube\.com\/(watch\?|shorts\/|live\/)|youtu\.be\/)/i.test(v)) {
+      ask.value = ''; ask.style.height = '44px';
+      api.gonder(v).catch(() => { });
+      return youtubeAc(v);
+    }
     const b = document.createElement('div'); b.className = 'blk you full rise';
     b.innerHTML = `<button class="cp">${T('Kopyala')}</button><h3>${T('Sizden geldi')}</h3><p class="v" data-noi18n></p><div class="wait">⏳ ${T('Kaydediliyor…')}</div>`;
     const pEl = b.querySelector('.v');

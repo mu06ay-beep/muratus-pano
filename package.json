@@ -1,6 +1,6 @@
 {
   "name": "muratus-pano",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Muratus Pano: Muratus Fare'nin anlatım panosu (notlar, şemalar, dosyalar)",
   "main": "main.js",
   "author": "mu06ay-beep",
@@ -19,6 +19,7 @@
     },
     "files": [
       "main.js",
+      "youtube.js",
       "preload.js",
       "app/**/*",
       "package.json",

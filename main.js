@@ -2,12 +2,15 @@
 /* Muratus Pano – ana süreç
    mu-ra OS içinde Pano klasörünü izler; Muratus Fare'nin yazdığı anlatımları sekme olarak açar,
    notları Günlük'e, gün sonu özetini Gün Sonu'na yazar, GitHub'dan güncelleme çeker. */
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const https = require('https');
 const { spawn } = require('child_process');
+const yt = require('./youtube');
+const GIZLI_BASLA = process.argv.includes('--gizli');
+let tray = null, cikiliyor = false, baslangicDeneme = true;
 
 const REPO = 'mu06ay-beep/muratus-pano';
 if (!app.requestSingleInstanceLock()) { app.quit(); }
@@ -31,6 +34,7 @@ const P = {
   gunluk: path.join(OSD, 'Günlük'),
   gunsonu: path.join(OSD, 'Gün Sonu'),
   notlar: path.join(OSD, 'Pano', 'notlar.json'),
+  isaret: path.join(OSD, 'Pano', 'isaret.json'),
   ilk: path.join(OSD, 'ILK-BAK.md'),
   benioku: path.join(OSD, 'Pano', 'BENIOKU.md'),
 };
@@ -78,6 +82,8 @@ Bu klasörü Muratus Pano programı izler.
   - mu-ra sekmeyi kapatınca dosya **Arsiv/<tarih>/** içine taşınır.
 - **Ekler/<tarih>/** – mu-ra'nın Pano'ya sürükleyip bıraktığı dosyalar. "Bu dosyayı incele" derse buradan oku.
 - **Giden/** – mu-ra'nın alttaki kutuya yazdıkları. "Panoya bak" derse en yeni dosyaya bak.
+- **isaret.json** - Anlatırken Pano'nun içinde işaret koymak için: \`{ "id": "her seferinde yeni", "adimlar": [{ "metin": "sayfadaki yazı", "n": 1, "etiket": "Başla", "bekle": 1500 }] }\`. Pano öne gelir, yazıyı bulur, sekmesine geçer, oraya kayar ve işaretler. \`kaydir: true\` sadece kaydırır.
+- **Ekler/<tarih>/youtube-<id>.md** - mu-ra alttaki kutuya YouTube linki yapıştırınca videonun altyazısı. "Panoda anlat" derse bunu oku, kısa özet ve şema yaz.
 - **notlar.json** – sağdaki Kayıtlı Notlar. Her not ayrıca **mu-ra OS › Günlük › <tarih>.md** dosyasına eklenir.
 - **mu-ra OS › Gün Sonu › <tarih>.md** – "Bugün yeter" özeti. Ertesi gün sadece en sonuncusunu oku.
 `;
@@ -116,6 +122,17 @@ function tara(sessiz) {
   }
   for (const f of [...bilinen.keys()]) if (!dosyalar.includes(f)) { bilinen.delete(f); win.webContents.send('gelen-silindi', f); }
   if (yeniVar && !sessiz) oneGetir();
+  isaretBak(sessiz);
+}
+let isaretZaman = null;
+function isaretBak(sessiz) {
+  let st; try { st = fs.statSync(P.isaret); } catch { return; }
+  if (isaretZaman === st.mtimeMs) return;
+  isaretZaman = st.mtimeMs;
+  if (sessiz) return;   // açılışta eski işaret oynatılmaz
+  let is; try { is = JSON.parse(oku(P.isaret, '{}')); } catch { return; }
+  oneGetir();
+  setTimeout(() => win && win.webContents.send('isaret', is), 400);
 }
 
 /* ---------- Pencere ↔ program ---------- */
@@ -166,6 +183,17 @@ ipcMain.handle('ek-kaydet', (e, src, ad) => {
   fs.copyFileSync(src, h);
   return h;
 });
+ipcMain.handle('youtube', async (e, link) => {
+  const r = await yt.altyazi(link);
+  const d = path.join(P.ekler, gun()); fs.mkdirSync(d, { recursive: true });
+  const dk = sn => pad(Math.floor(sn / 60)) + ':' + pad(Math.floor(sn % 60));
+  const md = `# ${r.baslik}\n\n- Kanal: ${r.kanal}\n- Link: https://www.youtube.com/watch?v=${r.id}\n- Altyazı dili: ${r.dil}${r.otomatik ? ' (otomatik)' : ''}\n\n## Altyazı\n\n` +
+    r.parcalar.map(p => `[${dk(p.s)}] ${p.t}`).join('\n') + '\n';
+  const f = path.join(d, 'youtube-' + r.id + '.md');
+  fs.writeFileSync(f, md, 'utf8');
+  return { ...r, dosya: f };
+});
+ipcMain.handle('yenile', () => { if (win) win.webContents.reloadIgnoringCache(); return true; });
 ipcMain.handle('klasor-ac', (e, k) => shell.openPath(P[k] || P.os));
 ipcMain.handle('guncelleme-kontrol', () => guncellemeBak());
 ipcMain.handle('guncelle', () => guncelle());
@@ -236,13 +264,14 @@ function pencere() {
     autoHideMenuBar: true, show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: false },
   });
-  win.once('ready-to-show', () => { win.maximize(); win.show(); });
+  win.once('ready-to-show', () => { win.maximize(); if (!GIZLI_BASLA) win.show(); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/i.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
     e.preventDefault();
     if (/^https?:/i.test(url)) shell.openExternal(url);
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
+  win.on('close', e => { if (!cikiliyor) { e.preventDefault(); win.hide(); } });
   win.on('closed', () => { win = null; });
 }
 
@@ -254,7 +283,48 @@ app.on('second-instance', () => {
 app.whenReady().then(() => {
   dosyalariHazirla();
   pencere();
+  tepsi();
   setInterval(() => tara(false), 1200);
   if (app.isPackaged) { setTimeout(guncellemeBak, 6000); setInterval(guncellemeBak, 3 * 3600 * 1000); }
 });
-app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => { cikiliyor = true; });
+app.on('window-all-closed', () => { if (cikiliyor) app.quit(); });
+
+/* ---------- Tepsi (saat yanındaki simge) ve Windows ile başlama ---------- */
+function tepsiYazi() {
+  const d = (app.getLocale() || 'en').slice(0, 2);
+  const Y = {
+    tr: { ac: 'Pano\'yu aç', bas: 'Windows ile başlasın', cik: 'Tamamen kapat', ipucu: 'Muratus Pano: hazırda bekliyor' },
+    de: { ac: 'Pano öffnen', bas: 'Mit Windows starten', cik: 'Ganz beenden', ipucu: 'Muratus Pano: bereit' },
+    en: { ac: 'Open Pano', bas: 'Start with Windows', cik: 'Quit completely', ipucu: 'Muratus Pano: ready' },
+  };
+  return Y[d] || Y.en;
+}
+function baslangicAcikMi() {
+  if (!app.isPackaged) return baslangicDeneme;
+  return app.getLoginItemSettings({ args: ['--gizli'] }).openAtLogin;
+}
+function baslangicAyarla(acik) {
+  if (!app.isPackaged) { baslangicDeneme = acik; return; } // deneme sürümünde Windows'a kayıt yapma
+  app.setLoginItemSettings({ openAtLogin: acik, args: ['--gizli'] });
+}
+function tepsiMenu() {
+  const y = tepsiYazi();
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: y.ac, click: oneGetir },
+    { type: 'separator' },
+    { label: y.bas, type: 'checkbox', checked: baslangicAcikMi(), click: m => { baslangicAyarla(m.checked); tepsiMenu(); } },
+    { type: 'separator' },
+    { label: y.cik, click: () => { cikiliyor = true; app.quit(); } },
+  ]));
+}
+function tepsi() {
+  tray = new Tray(path.join(__dirname, 'app', 'icon.ico'));
+  tray.setToolTip(tepsiYazi().ipucu);
+  tray.on('click', oneGetir);
+  tray.on('double-click', oneGetir);
+  // İlk açılışta bir kez "Windows ile başlasın" açık olsun (sonra kullanıcı menüden kapatabilir)
+  const isaret = path.join(app.getPath('userData'), 'baslangic-ayarlandi');
+  if (!fs.existsSync(isaret)) { baslangicAyarla(true); try { fs.writeFileSync(isaret, '1'); } catch { } }
+  tepsiMenu();
+}

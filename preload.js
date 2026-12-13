@@ -18,6 +18,9 @@ contextBridge.exposeInMainWorld('pano', {
     return ipcRenderer.invoke('ek-kaydet', p, file.name);
   },
   klasorAc: k => ipcRenderer.invoke('klasor-ac', k),
+  onIsaret: cb => ipcRenderer.on('isaret', (e, is) => cb(is)),
+  youtube: link => ipcRenderer.invoke('youtube', link),
+  yenile: () => ipcRenderer.invoke('yenile'),
   guncellemeKontrol: () => ipcRenderer.invoke('guncelleme-kontrol'),
   guncelle: () => ipcRenderer.invoke('guncelle'),
 });
