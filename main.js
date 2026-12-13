@@ -2,7 +2,7 @@
 /* Muratus Pano – ana süreç
    mu-ra OS içinde Pano klasörünü izler; Muratus Fare'nin yazdığı anlatımları sekme olarak açar,
    notları Günlük'e, gün sonu özetini Gün Sonu'na yazar, GitHub'dan güncelleme çeker. */
-const { app, BrowserWindow, ipcMain, shell, Tray, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, Tray, Menu, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -269,6 +269,33 @@ function pencere() {
   win.webContents.on('will-navigate', (e, url) => {
     e.preventDefault();
     if (/^https?:/i.test(url)) shell.openExternal(url);
+  });
+
+  /* ---------- Sag tik menusu ---------- */
+  win.webContents.on('context-menu', (e, p) => {
+    const m = [];
+    const ayrac = () => { if (m.length && m[m.length - 1].type !== 'separator') m.push({ type: 'separator' }); };
+    if (p.linkURL && /^https?:/i.test(p.linkURL)) {
+      m.push({ label: 'Linki tarayıcıda aç', click: () => shell.openExternal(p.linkURL) });
+      m.push({ label: 'Linki kopyala', click: () => clipboard.writeText(p.linkURL) });
+    }
+    if (p.mediaType === 'image' && p.srcURL) {
+      ayrac();
+      m.push({ label: 'Resmi kopyala', click: () => win.webContents.copyImageAt(p.x, p.y) });
+      m.push({ label: 'Resim adresini kopyala', click: () => clipboard.writeText(p.srcURL) });
+    }
+    if (p.isEditable) {
+      ayrac();
+      m.push({ label: 'Kes', role: 'cut', enabled: p.editFlags.canCut });
+      m.push({ label: 'Kopyala', role: 'copy', enabled: p.editFlags.canCopy });
+      m.push({ label: 'Yapıştır', role: 'paste', enabled: p.editFlags.canPaste });
+    } else if (p.selectionText && p.selectionText.trim()) {
+      ayrac();
+      m.push({ label: 'Yazıyı kopyala', role: 'copy' });
+    }
+    ayrac();
+    m.push({ label: 'Tümünü seç', role: 'selectAll' });
+    Menu.buildFromTemplate(m).popup({ window: win });
   });
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
   win.on('close', e => { if (!cikiliyor) { e.preventDefault(); win.hide(); } });
