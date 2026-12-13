@@ -210,6 +210,15 @@
            box-shadow:0 0 30px #ff8a1f88; color:var(--or2); font-weight:600; display:flex; align-items:center;
            justify-content:center; pointer-events:none; overflow:hidden; font-size:15px; padding:0 12px; text-align:center;
            transition:all .9s cubic-bezier(.7,0,.2,1); }
+
+.rsm { display:inline-block; margin:6px 12px 6px 0; vertical-align:top; max-width:280px; }
+.rsm img { display:block; max-width:280px; max-height:220px; border-radius:8px; background:#fff; padding:4px; box-sizing:border-box; }
+.rsm figcaption { font-size:12px; color:var(--mut,#888); margin-top:4px; }
+.tbl .rsm { margin:0; }
+.tbl .rsm img { max-width:110px; max-height:90px; }
+.tbl .rsm figcaption { display:none; }
+a.dlink { color:var(--or2,#ffb36b); text-decoration:underline; }
+a.dlink:hover { color:var(--or,#ff8a1f); }
 </style>
 </head>
 <body>
@@ -350,7 +359,8 @@ document.getElementById('replay').onclick = play;
 /* =================== Yardımcılar =================== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
+const resimYol = u => /^[A-Za-z]:[\\/]/.test(u) ? 'file:///' + u.replace(/\\/g, '/') : u;
+const inl = s => esc(s).replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, a, u) => '<figure class="rsm"><img src="' + resimYol(u) + '" alt="' + a + '" loading="lazy"><figcaption>' + a + '</figcaption></figure>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a class="dlink" href="$2" target="_blank">$1</a>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1');
 const mlabel = s => String(s).replace(/["`]/g, "'").replace(/[<>{}\[\]|#;]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 46) || '…';
 const ayAd = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
