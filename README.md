@@ -5,6 +5,13 @@ Muratus Fare'nin anlatım panosu: Muratus Fare bir şey anlatınca ortada yeni s
 - Kişisel notlar bu depoda **yoktur**; her bilgisayarda `Belgeler\Projeler\mu-ra OS` (yoksa `Belgeler\mu-ra OS`) içinde durur.
 - Muratus Fare için kullanım: [docs/MURATUS-FARE-ICIN.md](docs/MURATUS-FARE-ICIN.md)
 
+## Diller / Languages
+
+Türkçe · English · Deutsch · Español · Français · Italiano · Português · Русский · 中文 · 日本語
+
+İlk açılışta Windows dili otomatik seçilir (listede yoksa English); üstteki 🌐 menüsünden değiştirilebilir.
+Çeviriler `app/i18n.js` içinde; düzeltme önerileri memnuniyetle karşılanır.
+
 ## Geliştirme
 
 ```
