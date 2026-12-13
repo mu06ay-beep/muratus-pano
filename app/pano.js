@@ -65,6 +65,11 @@ flowchart LR
   G --> H([Ertesi gün: İlk bak])
     </div></div>`;
   main.body.querySelector('.meta').textContent = 'v' + veri.surum + ' · klasör: ' + veri.yollar.os;
+  const hk = document.createElement('div'); hk.className = 'blk full rise';
+  hk.innerHTML = '<h3>Hakkında</h3><p>Muratus Pano v' + veri.surum + ' · © 2026 mu06ay-beep · GPL-3.0</p>' +
+    '<p>Based on Muratus Pano by mu06ay-beep · <span class="flink" id="repoLink">github.com/mu06ay-beep/muratus-pano</span></p>';
+  main.body.appendChild(hk);
+  hk.querySelector('#repoLink').onclick = () => window.open('https://github.com/mu06ay-beep/muratus-pano');
   main.body.querySelectorAll('[data-k]').forEach(b => b.onclick = () => api.klasorAc(b.dataset.k));
   main.body.querySelectorAll('.mermaid').forEach(drawMermaid);
   $('updChk').onclick = async () => {

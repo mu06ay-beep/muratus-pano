@@ -1,10 +1,10 @@
 {
   "name": "muratus-pano",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Muratus Pano: Muratus Fare'nin anlatım panosu (notlar, şemalar, dosyalar)",
   "main": "main.js",
   "author": "mu06ay-beep",
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "private": true,
   "scripts": {
     "hazirla": "node scripts/hazirla.js",
@@ -14,8 +14,17 @@
   "build": {
     "appId": "com.muratus.pano",
     "productName": "Muratus Pano",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "preload.js", "app/**/*", "package.json"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "package.json",
+      "LICENSE",
+      "NOTICE"
+    ],
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico",
@@ -36,5 +45,6 @@
   },
   "allowScripts": {
     "electron@45.3.0": true
-  }
+  },
+  "homepage": "https://github.com/mu06ay-beep/muratus-pano"
 }

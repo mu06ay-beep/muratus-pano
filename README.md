@@ -19,3 +19,11 @@ npm start
 3. `gh release create v1.0.1 dist/Muratus-Pano-Setup-1.0.1.exe`
 
 Açık olan her Pano (laptop dahil) yeni sürümü görür ve üstte **Güncelle** düğmesi çıkar.
+
+## Lisans
+
+GPL-3.0 + atıf şartı (bkz. [LICENSE](LICENSE) ve [NOTICE](NOTICE)).
+Kendi bilgisayarınızda serbestçe kullanabilirsiniz. Geliştirip dağıtan ya da satan herkes
+kodunu GPL-3.0 ile açmak ve programında "Based on Muratus Pano by mu06ay-beep" yazısını göstermek zorundadır.
+
+© 2026 mu06ay-beep

@@ -1,0 +1,30 @@
+Muratus Pano
+Copyright (C) 2026 mu06ay-beep
+https://github.com/mu06ay-beep/muratus-pano
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License version 3 (see LICENSE).
+
+ADDITIONAL TERMS (GNU GPL v3, Section 7)
+
+(b) Attribution. Any copy, modified version or work based on this program that
+    is conveyed, whether free of charge or for a fee, must keep this NOTICE file
+    and must display, in its "About" screen or wherever its legal notices are
+    shown, the following text:
+
+        Based on Muratus Pano by mu06ay-beep
+        https://github.com/mu06ay-beep/muratus-pano
+
+(c) Modified versions must be clearly marked as different from the original
+    and must not be presented as the original Muratus Pano.
+
+------------------------------------------------------------------------------
+TÜRKÇE (bilgi amaçlı; bağlayıcı olan yukarıdaki İngilizce metin ve LICENSE)
+
+Bu program GPL-3.0 lisanslıdır. Kendi bilgisayarınızda serbestçe kullanabilirsiniz.
+Bu programı ya da ondan geliştirilmiş bir sürümü ücretli veya ücretsiz dağıtan
+herkes:
+- kendi kaynak kodunu da GPL-3.0 ile açmak zorundadır,
+- bu NOTICE dosyasını silmemeli ve programının "Hakkında" ekranında
+  "Based on Muratus Pano by mu06ay-beep" yazısını göstermelidir,
+- kendi sürümünü orijinal Muratus Pano gibi sunmamalıdır.
