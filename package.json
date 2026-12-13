@@ -1,0 +1,40 @@
+{
+  "name": "muratus-pano",
+  "version": "1.0.0",
+  "description": "Muratus Pano: Muratus Fare'nin anlatım panosu (notlar, şemalar, dosyalar)",
+  "main": "main.js",
+  "author": "mu06ay-beep",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "hazirla": "node scripts/hazirla.js",
+    "start": "node scripts/hazirla.js && electron .",
+    "dist": "node scripts/hazirla.js && electron-builder --win nsis --publish never"
+  },
+  "build": {
+    "appId": "com.muratus.pano",
+    "productName": "Muratus Pano",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "app/**/*", "package.json"],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "artifactName": "Muratus-Pano-Setup-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Muratus Pano",
+      "runAfterFinish": true
+    }
+  },
+  "devDependencies": {
+    "electron": "45.3.0",
+    "electron-builder": "26.18.0"
+  },
+  "allowScripts": {
+    "electron@45.3.0": true
+  }
+}
