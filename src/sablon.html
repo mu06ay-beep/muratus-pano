@@ -217,6 +217,10 @@
 .tbl .rsm { margin:0; }
 .tbl .rsm img { max-width:110px; max-height:90px; }
 .tbl .rsm figcaption { display:none; }
+.rsm img, img.imgv { cursor:zoom-in; }
+#rsmBuyuk { position:fixed; inset:0; z-index:99999; background:#000e; display:none; align-items:center; justify-content:center; cursor:zoom-out; padding:18px; box-sizing:border-box; }
+#rsmBuyuk.acik { display:flex; }
+#rsmBuyuk img { max-width:100%; max-height:100%; border-radius:10px; background:#fff; box-shadow:0 0 40px #000; }
 a.dlink { color:var(--or2,#ffb36b); text-decoration:underline; }
 a.dlink:hover { color:var(--or,#ff8a1f); }
 </style>
@@ -712,6 +716,18 @@ $('yeter').onclick = () => {
 };
 
 play();
+</script>
+<script>
+/* Resme tiklayinca tam ekran buyut; tekrar tikla ya da Esc ile kapat */
+(function () {
+  const k = document.createElement('div'); k.id = 'rsmBuyuk'; k.innerHTML = '<img alt="">'; document.body.appendChild(k);
+  document.addEventListener('click', e => {
+    if (e.target.closest && e.target.closest('#rsmBuyuk')) { k.classList.remove('acik'); return; }
+    const i = e.target.closest && e.target.closest('.rsm img, img.imgv');
+    if (i) { k.firstChild.src = i.src; k.classList.add('acik'); e.preventDefault(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') k.classList.remove('acik'); });
+})();
 </script>
 <script src="i18n.js"></script>
 <script src="sayfalar.js"></script>
