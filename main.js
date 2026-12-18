@@ -163,6 +163,18 @@ ipcMain.handle('not-kaydet', (e, n) => {
   }
   return notlar;
 });
+ipcMain.handle('not-degistir', (e, n) => {
+  let notlar = notlariOku();
+  const i = notlar.findIndex(x => x.at === n.at && x.t === n.t);
+  if (i >= 0) notlar[i] = n; else notlar.push(n);
+  notlariYaz(notlar);
+  return notlar;
+});
+ipcMain.handle('not-sil', (e, n) => {
+  const notlar = notlariOku().filter(x => !(x.at === n.at && x.t === n.t));
+  notlariYaz(notlar);
+  return notlar;
+});
 ipcMain.handle('gun-sonu', (e, g, md) => {
   const f = path.join(P.gunsonu, guvenliAd(g) + '.md');
   fs.writeFileSync(f, md, 'utf8');

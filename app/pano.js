@@ -28,7 +28,7 @@
   nf.innerHTML = `${T('Notlar şuraya yazılır:')} <b>mu-ra OS › Günlük</b> · <span class="flink">${T('klasörü aç')}</span>`;
   nf.querySelector('.flink').onclick = () => api.klasorAc('gunluk');
   notes = veri.notlar || [];
-  renderNotes();
+  renderNotes(); updateMarks();
 
   /* ---------- Güncelleme düğmesi ---------- */
   const upd = document.createElement('button'); upd.className = 'ib upd';
@@ -82,7 +82,8 @@
   const NASIL = [
     `Bir şey sorarsınız; Muratus Fare anlatımını <b>Pano › Gelen</b> klasörüne yazar, burada yeni sekme olarak açılır.`,
     `Sekme siz <b>✕</b> ile kapatana kadar kalır; kapatınca Arşiv'e gider.`,
-    `<b>💾 Notlara kaydet</b> sekmeyi sağdaki notlara ve <b>Günlük</b> klasörüne yazar.`,
+    `Sayfanın başındaki <b>✔ Kaydet</b> sayfayı sağdaki notlara ve <b>Günlük</b> klasörüne yazar; <b>✕ Kaydetme</b> ya da karar vermezseniz sağa geçmez.`,
+    `Sağdaki nota ya da <b>⤢ Büyük aç</b>'a tıklayınca o sayfa ortada yine büyük açılır. Üstteki <b>Görünüm</b> düğmeleriyle Çalışma alanı, Kart listesi, Kart ızgarası ya da eski Sekmeli görünüme geçersiniz.`,
     `<b>📎</b> ya da sürükle bırak: dosya <b>Pano › Ekler</b>'e kopyalanır; Muratus Fare'ye "bu dosyayı incele" deyin.`,
     `Alttaki kutuya yazdıklarınız <b>Pano › Giden</b>'e kaydedilir; Muratus Fare'ye "panoya bak" deyin.`,
     `<b>🌙 Bugün yeter</b> günün kısa özetini <b>Gün Sonu</b> klasörüne yazar; <b>📘 İlk bak</b> kuralları ve son özeti gösterir.`,
@@ -259,12 +260,16 @@
       api.gonder(v).catch(() => { });
       return youtubeAc(v);
     }
+    /* Çalışma alanında yeni istek = ortada yeni geniş sayfa; diğer görünümlerde seçili sayfaya eklenir */
+    let host = active, yeni = false;
+    if (curView === 'ws' || !host) { host = makeRequestPage(v); yeni = true; }
     const b = document.createElement('div'); b.className = 'blk you full rise';
     b.innerHTML = `<button class="cp">${T('Kopyala')}</button><h3>${T('Sizden geldi')}</h3><p class="v" data-noi18n></p><div class="wait">⏳ ${T('Kaydediliyor…')}</div>`;
     const pEl = b.querySelector('.v');
     if (/^https?:\/\/\S+$/i.test(v)) { const a = document.createElement('a'); a.href = v; a.target = '_blank'; a.textContent = v; pEl.appendChild(a); }
     else pEl.textContent = v;
-    active.body.insertBefore(b, active.body.children[1] || null); active.body.scrollTop = 0;
+    host.body.insertBefore(b, yeni ? host.body.firstChild : (host.body.children[1] || null)); host.body.scrollTop = 0;
+    if (!host.open) setOpen(host, true);
     ask.value = ''; ask.style.height = '44px';
     const w = b.querySelector('.wait');
     try { await api.gonder(v); w.className = 'wait ok'; w.textContent = '✔ ' + T("Pano › Giden'e kaydedildi") + ' · ' + T(`Muratus Fare'ye "panoya bak" deyin`); }
@@ -273,21 +278,10 @@
   $('send').onclick = send;
 
   /* ---------- Notlar: mu-ra OS ---------- */
-  addNote = function (n) {
-    const from = active.body.getBoundingClientRect(), to = nlist.getBoundingClientRect();
-    const g = document.createElement('div'); g.className = 'ghost'; g.dataset.noi18n = '1'; g.textContent = '💾 ' + n.t;
-    Object.assign(g.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: .95 });
-    document.body.appendChild(g);
-    requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(g.style,
-      { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: '70px', opacity: .6 })));
-    setTimeout(async () => {
-      g.remove();
-      try { notes = await api.notKaydet(n); } catch (e) { alert(T('Not kaydedilemedi') + ': ' + e.message); return; }
-      $('nsearch').value = '';
-      renderNotes('', notes.find(x => x.at === n.at && x.t === n.t));
-      nlist.scrollTop = 0;
-    }, 950);
-  };
+  /* Kaydet / Güncelle / Kaydetme: sablon.html bunları noteIO üzerinden çağırır; kalıcı yer mu-ra OS */
+  noteIO.add = n => api.notKaydet(n);
+  noteIO.upd = n => (api.notDegistir ? api.notDegistir(n) : null);
+  noteIO.del = n => (api.notSil ? api.notSil(n) : null);
 
   /* ---------- İlk bak ---------- */
   $('ilkBak').onclick = async () => {
@@ -312,6 +306,6 @@
     t = newTab('Gün sonu', '🌙');
     t.body.innerHTML = `<div class="full rise"><h1>🌙 ${T('Gün sonu özeti')}</h1><div class="meta">${T('Kaydedildi')}: mu-ra OS › Gün Sonu › ${today}.md · ${T('ertesi gün sadece buna bakılır')}</div></div>
       <div class="blk night full rise"><button class="cp">${T('Kopyala')}</button><h3>${T('Bugün ne yaptık')}</h3><div data-noi18n>${md(mdText.replace(/^# .*\n/, ''))}</div></div>`;
-    setTimeout(() => addNote({ t: T('Gün sonu özeti'), at: new Date().toISOString(), p: todays.length + ' ' + T('iş, kısa liste'), b: mdText, sum: true }), 400);
+    t.sum = true; t.anahtar = 'gs:' + today;   /* özet de bir sayfa: sağa ancak Kaydet denirse geçer */
   };
 })();

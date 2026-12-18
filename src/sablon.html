@@ -64,31 +64,93 @@
   .wbar .h { font-weight:600; letter-spacing:.4px; white-space:nowrap; }
   .wbar .h span { color:var(--or); }
   .pill { font-size:12px; color:var(--or2); border:1px solid #ff8a1f55; background:#ff8a1f12; border-radius:20px; padding:3px 11px;
-          white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:260px; }
+          white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:300px; }
   .sp { flex:1; }
   .ib { background:transparent; border:1px solid var(--line); color:var(--mut); border-radius:8px; padding:5px 10px;
-        font-size:12px; cursor:pointer; white-space:nowrap; }
+        font-size:12px; cursor:pointer; white-space:nowrap; font-family:inherit; }
   .ib:hover { color:var(--tx); border-color:var(--or); }
+  .ib.on { color:#111; background:var(--or2); border-color:var(--or2); font-weight:600; }
   .ib.save { color:#111; background:var(--or); border-color:var(--or); font-weight:600; box-shadow:0 0 14px #ff8a1f66; }
   .ib.save:hover { background:var(--or2); }
   .ib.moon { color:#c9b6ff; border-color:#7d64d455; } .ib.moon:hover { border-color:#a48cff; }
   .ib.book { color:#8cc6ff; border-color:#4aa3ff55; } .ib.book:hover { border-color:var(--bl); }
-  .wtabs { display:flex; gap:6px; padding:8px 14px 0; border-bottom:1px solid var(--line); background:#14171c; overflow-x:auto; }
-  .wtabs::-webkit-scrollbar { height:0; }
-  .tabx { padding:6px 12px; border-radius:9px 9px 0 0; font-size:12.5px; color:var(--mut); background:#0f1216;
-          border:1px solid var(--line); border-bottom:none; white-space:nowrap; cursor:pointer; display:flex; gap:8px; align-items:center;
-          animation:tabin .4s ease-out; }
-  @keyframes tabin { from { opacity:0; transform:translateY(6px); } }
-  .tabx.on { color:var(--tx); background:var(--panel2); box-shadow:inset 0 2px 0 var(--or); }
-  .tabx .x { opacity:.45; font-weight:400; } .tabx .x:hover { opacity:1; color:var(--or); }
-  .bodies { flex:1; position:relative; min-height:0; }
-  .wbody { position:absolute; inset:0; overflow-y:auto; padding:18px; background:var(--panel2); display:grid;
-           grid-template-columns:1fr 1fr; gap:14px; align-content:start; }
-  .wbody::-webkit-scrollbar, .nlist::-webkit-scrollbar { width:8px; }
-  .wbody::-webkit-scrollbar-thumb, .nlist::-webkit-scrollbar-thumb { background:#2c323c; border-radius:8px; }
+  .ib.ok { background:var(--ok); border-color:var(--ok); color:#111; }
+
+  /* araç çubuğu (eski sekme şeridinin yerine) */
+  .tools { display:flex; align-items:center; gap:8px; padding:8px 14px; background:#14171c; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .tools .lbl { font-size:12px; color:var(--mut); margin-right:2px; }
+  .tools .lbl b { color:var(--or2); }
+  .seg { display:inline-flex; }
+  .seg .ib { border-radius:0; margin-left:-1px; }
+  .seg .ib:first-child { border-radius:8px 0 0 8px; margin-left:0; } .seg .ib:last-child { border-radius:0 8px 8px 0; }
+  .ib.add { color:var(--or); border-color:#ff8a1f66; }
+
+  .wmain { flex:1; min-height:0; display:flex; }
+
+  /* sol: planlar listesi */
+  .rail { width:215px; flex:none; display:flex; flex-direction:column; background:#101317; border-right:1px solid var(--line); min-height:0; }
+  .rhead { display:flex; align-items:center; gap:8px; padding:12px 12px 6px; font-size:11px; letter-spacing:2px; color:var(--or2); font-weight:700; }
+  .rhead::after { content:""; flex:1; height:1px; background:linear-gradient(90deg, #ff8a1f66, transparent); }
+  .rhead .cnt { letter-spacing:0; }
+  .rsearch { margin:4px 10px 6px; background:#0b0d10; border:1px solid var(--line); border-radius:8px; color:var(--tx);
+             padding:6px 10px; font-size:12.5px; outline:none; }
+  .rsearch:focus { border-color:var(--or); }
+  .rlist { flex:1; overflow-y:auto; padding:2px 8px 10px; }
+  .ri { display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:9px; cursor:pointer; font-size:12.5px; color:var(--mut);
+        border:1px solid transparent; margin-bottom:3px; }
+  .ri:hover { background:#161a20; color:var(--tx); }
+  .ri .ric { flex:none; font-size:15px; }
+  .ri .rit { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ri .rtm { font-style:normal; font-size:10.5px; color:#59606b; flex:none; }
+  .ri .dot { width:6px; height:6px; border-radius:50%; background:#2c323c; flex:none; }
+  .ri.open .dot { background:var(--ok); box-shadow:0 0 6px var(--ok); }
+  .ri.on { background:#ff8a1f14; border-color:#ff8a1f55; color:var(--tx); box-shadow:inset 2px 0 0 var(--or); }
+  .rfoot { padding:9px 12px; border-top:1px solid var(--line); font-size:11px; color:#59606b; line-height:1.4; }
+
+  /* orta: kart listesi */
+  .stack { flex:1; min-width:0; overflow-y:auto; padding:16px; background:var(--panel2); display:flex; flex-direction:column; gap:12px; align-content:start; }
+  /* Kart izgarasi: cok sutun. Kart listesi: tek sutun. Sinif her gorunum degisiminde setView icinde temizlenip yeniden verilir. */
+  .stack.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 235px), 1fr)); align-items:start; gap:12px; padding:14px; }
+  .stack.grid .ph { flex-wrap:wrap; row-gap:8px; padding:11px 12px; }
+  .stack.grid .pa { flex-basis:100%; justify-content:flex-end; }
+  .stack.grid .pprev { padding:0 12px 12px 12px; }
+  .stack.grid > .plan { min-width:0; margin:0; }
+  .stack.grid .plan.open { grid-column:1 / -1; }
+  .stack::-webkit-scrollbar, .nlist::-webkit-scrollbar, .rlist::-webkit-scrollbar { width:8px; }
+  .stack::-webkit-scrollbar-thumb, .nlist::-webkit-scrollbar-thumb, .rlist::-webkit-scrollbar-thumb { background:#2c323c; border-radius:8px; }
+  .empty { color:var(--mut); font-size:13px; padding:20px 4px; }
+
+  .plan { background:var(--panel); border:1px solid var(--line); border-left:3px solid #343b46; border-radius:14px; flex:none;
+          transition:border-color .2s, box-shadow .25s; }
+  .plan:hover { border-color:#ff8a1f55; border-left-color:var(--or2); }
+  .plan.act { border-color:#ff8a1f66; border-left-color:var(--or); box-shadow:0 0 0 1px #ff8a1f22, 0 0 24px #ff8a1f1c; }
+  .plan.hid { display:none; }
+  .plan.rise { animation:rise .5s ease-out both; }
+  .ph { display:flex; align-items:center; gap:12px; padding:12px 14px; cursor:pointer; border-radius:13px; }
+  .plan.open > .ph { position:sticky; top:0; z-index:3; background:linear-gradient(#171b21,#14171c); border-bottom:1px solid var(--line);
+                     border-radius:13px 13px 0 0; }
+  .pi { width:40px; height:40px; flex:none; border-radius:11px; background:#0b0d10; border:1px solid #ff8a1f44;
+        display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .pt { flex:1; min-width:0; }
+  .ptitle { display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pmeta { font-size:11.5px; color:var(--mut); margin-top:2px; }
+  .pa { display:flex; align-items:center; gap:7px; flex:none; }
+  .pa button { background:transparent; border:1px solid var(--line); color:var(--or); border-radius:7px; padding:4px 11px;
+               font-size:12px; cursor:pointer; font-family:inherit; }
+  .pa button:hover { border-color:var(--or); background:#ff8a1f14; }
+  .pa button.po { background:var(--or); color:#111; border-color:var(--or); font-weight:600; }
+  .pa button.po:hover { background:var(--or2); }
+  .pa button.ok { background:var(--ok); border-color:var(--ok); color:#111; }
+  .pa .x { color:var(--mut); font-weight:400; cursor:pointer; padding:2px 4px; } .pa .x:hover { color:var(--or); }
+  .pprev { padding:0 14px 13px 66px; }
+  .ptx { font-size:13px; color:#b9bcc2; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ptags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  .ptag { font-size:11px; color:var(--or2); border:1px solid #ff8a1f44; background:#ff8a1f0f; border-radius:20px; padding:1px 9px; }
+  .plan.open .pprev { display:none; }
+  .plan .wbody { display:none; }
+  .plan.open .wbody { display:grid; }
+  .wbody { padding:16px; background:var(--panel2); border-radius:0 0 13px 13px; grid-template-columns:1fr 1fr; gap:14px; align-content:start; }
   .full { grid-column:1 / -1; }
-  .fx { opacity:0; transform:translateY(14px); transition:opacity .5s, transform .5s; }
-  body.go2 .fx { opacity:1; transform:none; }
   .rise { animation:rise .5s ease-out both; }
   @keyframes rise { from { opacity:0; transform:translateY(14px); } }
   h1 { font-size:20px; margin:0; word-break:break-word; }
@@ -102,9 +164,9 @@
   .blk.rule { border-color:#4aa3ff55; } .blk.rule h3 { color:#8cc6ff; } .blk.rule h3::before { background:var(--bl); box-shadow:0 0 8px var(--bl); }
   .blk.night { border-color:#7d64d466; background:#14111f; } .blk.night h3 { color:#c9b6ff; } .blk.night h3::before { background:#a48cff; box-shadow:0 0 8px #a48cff; }
   .cp { position:absolute; top:11px; right:12px; background:transparent; color:var(--or); border:1px solid var(--or);
-        border-radius:7px; padding:3px 10px; font-size:12px; cursor:pointer; transition:.15s; }
+        border-radius:7px; padding:3px 10px; font-size:12px; cursor:pointer; transition:.15s; font-family:inherit; }
   .cp:hover { background:var(--or); color:#111; }
-  .cp.ok, .ib.ok { background:var(--ok); border-color:var(--ok); color:#111; }
+  .cp.ok { background:var(--ok); border-color:var(--ok); color:#111; }
   p { margin:0 0 8px; line-height:1.55; font-size:14px; }
   ul, ol { margin:4px 0 8px; padding-left:22px; font-size:14px; } li { margin:4px 0; line-height:1.45; }
   ul.chk { list-style:none; margin:0; padding:0; }
@@ -131,11 +193,14 @@
   .stat b { display:block; font-size:20px; color:var(--or2); } .stat span { font-size:11px; color:var(--mut); }
   .modes { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .modes .lbl { font-size:13px; color:var(--mut); margin-right:4px; }
-  .mode { background:#0f1216; border:1px solid var(--line); color:var(--tx); border-radius:20px; padding:6px 14px; font-size:13px; cursor:pointer; transition:.15s; }
+  .mode { background:#0f1216; border:1px solid var(--line); color:var(--tx); border-radius:20px; padding:6px 14px; font-size:13px; cursor:pointer; transition:.15s; font-family:inherit; }
   .mode:hover { border-color:var(--or); }
   .mode.on { background:var(--or); color:#111; border-color:var(--or); font-weight:600; box-shadow:0 0 12px #ff8a1f55; }
   .mode:disabled { opacity:.35; cursor:default; }
   .imgv { max-width:100%; max-height:520px; border-radius:10px; border:1px solid var(--line); display:block; margin:auto; }
+  .ok-t { color:var(--ok); }
+  .bad-t { color:#ff6b6b; }
+  .warn-t { color:var(--or2); }
 
   .drop { position:absolute; inset:8px; border:2px dashed var(--or); border-radius:14px; background:#120b05e6; z-index:20;
           display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; color:var(--or2); font-size:20px; font-weight:600; }
@@ -145,6 +210,7 @@
   .chips:not(:empty) { padding-top:10px; border-top:1px solid var(--line); }
   .chip { display:flex; align-items:center; gap:8px; background:#0b0d10; border:1px solid #ff8a1f55; border-radius:10px; padding:5px 10px;
           font-size:12.5px; cursor:pointer; animation:tabin .35s ease-out; max-width:320px; }
+  @keyframes tabin { from { opacity:0; transform:translateY(6px); } }
   .chip:hover { border-color:var(--or); }
   .chip .nm { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .chip .sz { color:var(--mut); font-size:11px; white-space:nowrap; }
@@ -197,7 +263,7 @@
   .nc p { color:#b9bcc2; font-size:12.5px; margin:5px 0 8px; }
   .na { display:flex; gap:6px; align-items:center; }
   .na button { background:transparent; border:1px solid var(--line); color:var(--or); border-radius:7px; padding:3px 10px;
-               font-size:12px; cursor:pointer; }
+               font-size:12px; cursor:pointer; font-family:inherit; }
   .na button:hover { border-color:var(--or); }
   .na button.ok { background:var(--ok); border-color:var(--ok); color:#111; }
   .na .os { margin-left:auto; font-size:11px; color:var(--ok); }
@@ -211,18 +277,112 @@
            justify-content:center; pointer-events:none; overflow:hidden; font-size:15px; padding:0 12px; text-align:center;
            transition:all .9s cubic-bezier(.7,0,.2,1); }
 
-.rsm { display:inline-block; margin:6px 12px 6px 0; vertical-align:top; max-width:280px; }
-.rsm img { display:block; max-width:280px; max-height:220px; border-radius:8px; background:#fff; padding:4px; box-sizing:border-box; }
-.rsm figcaption { font-size:12px; color:var(--mut,#888); margin-top:4px; }
-.tbl .rsm { margin:0; }
-.tbl .rsm img { max-width:110px; max-height:90px; }
-.tbl .rsm figcaption { display:none; }
-.rsm img, img.imgv { cursor:zoom-in; }
-#rsmBuyuk { position:fixed; inset:0; z-index:99999; background:#000e; display:none; align-items:center; justify-content:center; cursor:zoom-out; padding:18px; box-sizing:border-box; }
-#rsmBuyuk.acik { display:flex; }
-#rsmBuyuk img { width:100%; height:100%; object-fit:contain; }
-a.dlink { color:var(--or2,#ffb36b); text-decoration:underline; }
-a.dlink:hover { color:var(--or,#ff8a1f); }
+  .rsm { display:inline-block; margin:6px 12px 6px 0; vertical-align:top; max-width:280px; }
+  .rsm img { display:block; max-width:280px; max-height:220px; border-radius:8px; background:#fff; padding:4px; box-sizing:border-box; }
+  .rsm figcaption { font-size:12px; color:var(--mut,#888); margin-top:4px; }
+  .tbl .rsm { margin:0; }
+  .tbl .rsm img { max-width:110px; max-height:90px; }
+  .tbl .rsm figcaption { display:none; }
+  .rsm img, img.imgv { cursor:zoom-in; }
+  #rsmBuyuk { position:fixed; inset:0; z-index:99999; background:#000e; display:none; align-items:center; justify-content:center; cursor:zoom-out; padding:18px; box-sizing:border-box; }
+  #rsmBuyuk.acik { display:flex; }
+  #rsmBuyuk img { width:100%; height:100%; object-fit:contain; }
+  a.dlink { color:var(--or2,#ffb36b); text-decoration:underline; }
+  a.dlink:hover { color:var(--or,#ff8a1f); }
+
+  /* ---- Kaydet / Kaydetme kararı (her planın başında) ---- */
+  .dec { display:flex; align-items:center; gap:8px; padding:9px 14px; border-top:1px solid var(--line); flex-wrap:wrap; flex:none; }
+  .dec .dq { flex:1; min-width:200px; font-size:12.5px; color:var(--mut); }
+  .dec .dq b { color:var(--tx); }
+  .dbtn { border:1px solid var(--line); background:#0b0d10; color:var(--tx); border-radius:20px; padding:5px 15px; font-size:12.5px;
+          cursor:pointer; font-family:inherit; transition:.15s; }
+  .dbtn:hover { border-color:var(--or); }
+  .dbtn.yes.on { background:var(--ok); border-color:var(--ok); color:#111; font-weight:700; box-shadow:0 0 12px #2ecc7166; }
+  .dbtn.no.on { background:#ff6b6b; border-color:#ff6b6b; color:#111; font-weight:700; box-shadow:0 0 12px #ff6b6b55; }
+  .dbtn.yes:not(.on):hover { border-color:var(--ok); color:var(--ok); }
+  .dbtn.no:not(.on):hover { border-color:#ff6b6b; color:#ff6b6b; }
+  .dbtn.dupd { border-color:#ff8a1f88; color:var(--or2); }
+  .plan.s-ask .dec { background:#ff8a1f10; }
+  .plan.s-yes .dec { background:#2ecc7114; }
+  .plan.s-no .dec { background:#ff6b6b10; }
+  .plan.s-yes { border-left-color:var(--ok); }
+  .plan.s-no { border-left-color:#ff6b6b88; }
+  .plan.s-ask { border-left-color:var(--or); }
+  .ri .sv { font-style:normal; font-size:11px; flex:none; }
+  .ri .sv.yes { color:var(--ok); } .ri .sv.no { color:#ff6b6b; } .ri .sv.ask { color:var(--or); }
+  .nhint { margin:10px 14px 0; font-size:12px; color:var(--mut); line-height:1.45; border:1px dashed #2ecc7155; background:#2ecc710d; border-radius:9px; padding:7px 11px; }
+  .nhint b { color:var(--ok); font-weight:600; }
+  .na button.g { color:var(--bl); }
+  .nc .ok-tag { color:var(--ok); }
+
+  /* ---- Sekmeli (eski) görünüm: çalışma alanı aynen ---- */
+  .wtabs { display:none; gap:6px; padding:8px 14px 0; border-bottom:1px solid var(--line); background:#14171c; overflow-x:auto; }
+  .wtabs::-webkit-scrollbar { height:0; }
+  .work.tabmode .wtabs { display:flex; }
+  .tabx { padding:6px 12px; border-radius:9px 9px 0 0; font-size:12.5px; color:var(--mut); background:#0f1216;
+          border:1px solid var(--line); border-bottom:none; white-space:nowrap; cursor:pointer; display:flex; gap:8px; align-items:center;
+          animation:tabin .4s ease-out; }
+  .tabx.on { color:var(--tx); background:var(--panel2); box-shadow:inset 0 2px 0 var(--or); }
+  .tabx .x { opacity:.45; font-weight:400; } .tabx .x:hover { opacity:1; color:var(--or); }
+  .tabx .tsv { font-size:10px; }
+  .tabx .tsv.yes { color:var(--ok); } .tabx .tsv.no { color:#ff6b6b; } .tabx .tsv.ask { color:var(--or); }
+  .work.tabmode .rail, .work.tabmode .cardonly { display:none; }
+  .work.tabmode .stack { display:block; padding:0; overflow:hidden; position:relative; }
+  .work.tabmode .plan { display:none; border:none; border-radius:0; box-shadow:none; height:100%; background:var(--panel2); }
+  .work.tabmode .plan.act { display:flex; flex-direction:column; position:absolute; inset:0; }
+  .work.tabmode .plan .ph, .work.tabmode .plan .pprev { display:none; }
+  .work.tabmode .plan .dec { border-top:none; border-bottom:1px solid var(--line); }
+  .work.tabmode .plan .wbody { display:grid !important; flex:1; min-height:0; overflow-y:auto; border-radius:0; padding:18px; }
+  .wbody::-webkit-scrollbar { width:8px; } .wbody::-webkit-scrollbar-thumb { background:#2c323c; border-radius:8px; }
+
+  /* ---- Çalışma alanı: seçili tek sayfayı geniş, tam genişlikte gösterir ---- */
+  .wsbar { display:none; align-items:center; gap:14px; padding:12px 24px 10px; background:linear-gradient(#171b21,#13161b); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .work.wsmode .wsbar { display:flex; }
+  .wsbar .wst { flex:1; min-width:260px; }
+  .wsbar .wst b { display:block; font-size:21px; font-weight:700; letter-spacing:.2px; color:var(--tx); }
+  .wsbar .wst small { color:var(--mut); font-size:12px; }
+  .wsbar .wssel { font-size:12px; color:var(--mut); display:flex; align-items:center; gap:7px; }
+  .wsbar select { background:#0b0d10; color:var(--tx); border:1px solid var(--line); border-radius:9px; padding:7px 10px; max-width:340px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .wsbar select:hover, .wsbar select:focus { border-color:var(--or); outline:none; }
+  .wsnew { background:var(--or); color:#111; font-weight:700; font-size:12px; border-radius:20px; padding:5px 13px; box-shadow:0 0 16px #ff8a1f77; animation:tabin .5s ease-out; }
+  .wsnew[hidden] { display:none; }
+  .work.wsmode .wtabs { display:none; }
+  .work.wsmode .plan .dec { padding:12px 24px; background:#14171c; gap:10px; }
+  .work.wsmode .plan.s-ask .dec { background:#2a1c0d; }
+  .work.wsmode .plan.s-yes .dec { background:#0f2418; }
+  .work.wsmode .plan.s-no .dec { background:#261314; }
+  .work.wsmode .plan .dec .dq { font-size:13.5px; }
+  .work.wsmode .plan .dbtn { padding:8px 22px; font-size:14px; font-weight:600; }
+  .work.wsmode .plan .wbody { grid-template-columns:minmax(0,1fr); padding:26px clamp(18px,4vw,64px) 70px; gap:18px; background:#15181e; }
+  .work.wsmode .wbody > * { width:100%; max-width:1180px; margin-left:auto; margin-right:auto; box-sizing:border-box; }
+  .work.wsmode .blk { padding:20px 26px 22px; border-radius:14px; }
+  .work.wsmode .blk h3 { font-size:17px; margin-bottom:14px; }
+  .work.wsmode .blk p, .work.wsmode .blk li { font-size:15px; line-height:1.72; }
+  .work.wsmode table { font-size:14px; }
+  .work.wsmode th, .work.wsmode td { padding:10px 12px; }
+  .blk h4 { margin:18px 0 6px; font-size:15px; color:#ffd9b0; }
+  .blk h4:first-of-type { margin-top:4px; }
+  .rs-ask { font-size:16px !important; color:#cfe6ff; font-style:italic; }
+  .rs-lead { font-size:16.5px !important; line-height:1.75 !important; }
+  .rchips { display:flex; flex-wrap:wrap; gap:7px; margin:6px 0 12px; }
+  .rchip { background:#0b0d10; border:1px solid var(--line); border-radius:20px; padding:4px 12px; font-size:12px; color:var(--mut); }
+
+  /* ---- Çalışma alanı 2: düzenleme + tıklanabilir notlar ---- */
+  .nc { cursor:pointer; }
+  .nc:hover { border-color:#ff8a1f99; box-shadow:0 0 0 1px #ff8a1f33; }
+  .na button.g { font-weight:600; }
+  #wsEdit.on { background:#4aa3ff; color:#0b1220; border-color:#4aa3ff; font-weight:700; }
+  .plan.editing .wbody { outline:2px dashed #4aa3ff77; outline-offset:-8px; caret-color:var(--or); }
+  .plan.editing .blk { border-color:#4aa3ff55; }
+  .plan.editing .wbody p:hover, .plan.editing .wbody li:hover, .plan.editing .wbody td:hover, .plan.editing .wbody th:hover { background:#4aa3ff12; border-radius:5px; }
+  .plan.editing .wbody:focus { outline-color:#4aa3ff; }
+
+  @media (max-width:1250px) { .rail { width:170px; } .ri .rtm { display:none; } .wbody { grid-template-columns:1fr; } }
+
+  /* ---- v1.3.3: yeni yerleşim ek kuralları ---- */
+  .work:not(.vmode-tab) .wbody > .full > h1:first-child { display:none; }
+  .wbody .full > .meta:first-child { margin-top:0; }
+  .plan.editing .wbody .ytb, .plan.editing .wbody .ed { cursor:text; }
 </style>
 </head>
 <body>
@@ -236,7 +396,7 @@ a.dlink:hover { color:var(--or,#ff8a1f); }
 <div class="proto">v1</div>
 
 <!-- ORTA: ÇALIŞMA ALANI -->
-<div class="work" id="work">
+<div class="work tabmode wsmode vmode-ws" id="work">
   <div class="wbar">
     <div class="h">Çalışma <span>Alanı</span></div>
     <div class="pill" id="pill">Şu an: Muratus Pano</div>
@@ -245,10 +405,36 @@ a.dlink:hover { color:var(--or,#ff8a1f); }
     <button class="ib moon" id="yeter">🌙 Bugün yeter</button>
     <button class="ib" id="replay">▶ Açılış</button>
     <button class="ib" id="copyAll">Hepsini kopyala</button>
-    <button class="ib save" id="save">💾 Notlara kaydet</button>
+    <button class="ib save" id="save" title="Seçili sayfayı sağdaki Kayıtlı Notlar'a geçirir">💾 Bunu kaydet</button>
+  </div>
+  <div class="tools">
+    <span class="lbl"><b id="pcount">0</b> plan · <b id="ocount">0</b> açık</span>
+    <span class="lbl">Görünüm:</span>
+    <div class="seg">
+      <button class="ib on" id="vWs">▣ Çalışma alanı (büyük sayfa)</button>
+      <button class="ib" id="vList">▤ Kart listesi</button>
+      <button class="ib" id="vGrid">▦ Kart ızgarası</button>
+      <button class="ib" id="vTab">▭ Sekmeli (eski)</button>
+    </div>
+    <button class="ib cardonly" id="openAll">⇣ Hepsini aç</button>
+    <button class="ib cardonly" id="closeAll">⇡ Hepsini daralt</button>
+  </div>
+  <div class="wsbar" id="wsbar">
+    <div class="wst"><b id="wsTitle">—</b><small id="wsMeta"></small></div>
+    <span class="wsnew" id="wsNew" hidden>✨ Yeni sayfa geldi</span>
+    <button class="ib" id="wsEdit">✎ Düzenle</button>
+    <label class="wssel">Sayfa: <select id="wsSel"></select></label>
   </div>
   <div class="wtabs" id="wtabs"></div>
-  <div class="bodies" id="bodies"></div>
+  <div class="wmain">
+    <aside class="rail">
+      <div class="rhead">PLANLAR <div class="cnt" id="rcnt">0</div></div>
+      <input class="rsearch" id="rsearch" placeholder="Planlarda ara…">
+      <div class="rlist" id="rlist"></div>
+      <div class="rfoot">Tıklayın: sayfa açılır ve ortada o karta kayar.</div>
+    </aside>
+    <div class="stack" id="stack"></div>
+  </div>
   <div class="chips" id="chips"></div>
   <div class="ask">
     <div class="mic">🎙 Sesle konuşma açık</div>
@@ -263,6 +449,7 @@ a.dlink:hover { color:var(--or,#ff8a1f); }
 <!-- SAĞ: KAYITLI NOTLAR -->
 <div class="notes">
   <div class="nbar"><div class="logo"></div><div class="h">Kayıtlı <span>Notlar</span></div><div class="sp"></div><div class="cnt" id="cnt">0</div></div>
+  <div class="nhint">Burası arşiv: ortada ✔ Kaydet dediğiniz sayfalar, günün başlığı altında küçük not olur. Nota tıklayınca sayfa ortada yine büyük açılır. ✕ Kaydetme ya da karar vermedikleriniz buraya geçmez.</div>
   <input class="nsearch" id="nsearch" placeholder="Notlarda ara… (eski günler de)">
   <div class="nlist" id="nlist"></div>
   <div class="nfoot">Notlar <b>mu-ra OS › Günlük</b> klasörüne yazılır</div>
@@ -372,18 +559,21 @@ const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinute
 const trDate = d => d.getDate() + ' ' + ayAd[d.getMonth()] + ' ' + d.getFullYear();
 const sizeTxt = n => n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 function copyText(t, btn, label) {
-  navigator.clipboard.writeText(t).then(() => {
-    btn.textContent = 'Kopyalandı ✔'; btn.classList.add('ok');
-    setTimeout(() => { btn.textContent = label; btn.classList.remove('ok'); }, 1500);
-  });
+  const done = () => { btn.textContent = 'Kopyalandı ✔'; btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = label; btn.classList.remove('ok'); }, 1500); };
+  const fb = () => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
+    try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
 }
 mermaid.initialize({ startOnLoad:false, theme:'dark', securityLevel:'strict',
   themeVariables:{ primaryColor:'#2a1a0c', primaryBorderColor:'#ff8a1f', primaryTextColor:'#e9e7e4', lineColor:'#ff8a1f', fontSize:'14px', fontFamily:'Segoe UI' },
   htmlLabels:false, flowchart:{ padding:18, htmlLabels:false } });
 async function drawMermaid(el) {
-  el.dataset.src = el.textContent.trim();
+  if (!el.dataset.src) el.dataset.src = el.textContent.trim();
+  el.dataset.busy = '1'; el.dataset.vis = el.getClientRects().length ? '1' : '0';
   try { await mermaid.run({ nodes: [el] }); }
   catch (e) { el.innerHTML = '<pre>' + esc(el.dataset.src) + '</pre>'; }
+  delete el.dataset.busy; el.dataset.done = '1';
 }
 function tableHtml(rows) {
   if (!rows.length) return '';
@@ -418,88 +608,348 @@ function parseCsv(txt) {
 const headingsOf = txt => txt.split(/\r?\n/).map(l => l.match(/^(#{1,6})\s+(.*)/)).filter(Boolean).map(m => ({ lv: m[1].length, t: m[2].replace(/[*`]/g, '') }));
 const meaningful = txt => txt.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^```|^[-=|:]+$/.test(l));
 
-/* =================== Sekmeler =================== */
-const tabsEl = $('wtabs'), bodies = $('bodies'), pill = $('pill');
-let tabs = [], active = null, tid = 0;
-function newTab(title, icon, closable = true) {
-  const body = document.createElement('div'); body.className = 'wbody'; bodies.appendChild(body);
+/* =================== Sayfalar: Çalışma alanı + kartlar (eski sekmelerin yerine) ===================
+   Dışarıdaki dosyalar (sayfalar.js, pano.js, isaret.js) eskisi gibi tabs / active / newTab / activate / closeTab / findTab
+   ve t.body / t.tb kullanır; burada her "sekme" aslında bir plan kartıdır ve dört görünümde gösterilir. */
+function T(s) { return s; }   /* i18n.js yüklenince window.T bunun yerine geçer */
+const stack = $('stack'), bodies = stack, rlist = $('rlist'), pill = $('pill');
+let tabs = [], active = null, tid = 0, filterQ = '', curView = 'ws', wsNewTimer = 0;
+let notes = [];
+const SVI = { yes: '✔', no: '✕', ask: '●' };
+let decStore = {};
+try { decStore = JSON.parse(localStorage.getItem('muratusPano.karar') || '{}') || {}; } catch (e) { decStore = {}; }
+const saveDec = () => { try { localStorage.setItem('muratusPano.karar', JSON.stringify(decStore)); } catch (e) {} };
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h + ':' + s.length; };
+
+/* ----- Kaydet / Kaydetme kararı: yalnız "Kaydet" denen sayfa sağdaki Kayıtlı Notlar'a geçer ----- */
+const planKey = t => t.anahtar || (t.gelen ? 'g:' + t.gelen : t.sayfa ? 'p:' + t.sayfa : 't:' + dayKey(t.at) + ':' + t.title);
+const noteOf = t => { const k = planKey(t); return notes.find(n => n.key === k); };
+function stateOf(t) { if (noteOf(t)) return 'yes'; return decStore[planKey(t)] === 'no' ? 'no' : 'ask'; }
+function sigOf(t) {
+  const c = t.body.cloneNode(true);
+  c.querySelectorAll('.mermaid, svg, .cp, .cp2, .ytb, .wait, .isr-rozet, script, style').forEach(x => x.remove());
+  const src = [...t.body.querySelectorAll('.mermaid')].map(m => m.dataset.src || '').join('|');
+  return hash(c.textContent.replace(/\s+/g, ' ').trim() + '#' + src + '#' + t.body.querySelectorAll('ul.chk li.d, ul.yk li.d').length);
+}
+const firstSeg = s => { const i = s.indexOf(' · '); return i < 0 ? '<b>' + esc(s) + '</b>' : '<b>' + esc(s.slice(0, i)) + '</b>' + esc(s.slice(i)); };
+function updateDec(t) {
+  const d = t.el.querySelector('.dec'); if (!d) return;
+  const s = t.save = stateOf(t), n = noteOf(t), q = d.querySelector('.dq');
+  if (t._sig == null) t._sig = sigOf(t);
+  t.el.classList.remove('s-ask', 's-yes', 's-no'); t.el.classList.add('s-' + s);
+  d.querySelector('.yes').classList.toggle('on', s === 'yes'); d.querySelector('.no').classList.toggle('on', s === 'no');
+  const chg = s === 'yes' && n && n.sig && n.sig !== t._sig;
+  d.querySelector('.dupd').hidden = !chg;
+  if (s === 'yes') q.innerHTML = firstSeg(T('✔ Kayıtlı · sağdaki notlarda duruyor')) + (chg ? ' · <span class="warn-t">' + esc(T('sonradan değişti')) + '</span>' : '');
+  else if (s === 'no') q.innerHTML = firstSeg(T('✕ Kaydedilmeyecek · sağdaki notlara geçmez, burada kalır'));
+  else q.innerHTML = firstSeg(T('● Karar bekliyor · sağa geçmesi için Kaydet deyin'));
+}
+function updateMarks() { tabs.forEach(updateDec); renderRail(); }
+function setDecision(t, s) {
+  if (s === 'upd') s = 'yes';
+  t.anahtar = t.anahtar || planKey(t);
+  if (s === 'no') decStore[t.anahtar] = 'no'; else delete decStore[t.anahtar];
+  saveDec();
+  if (s === 'yes') saveNoteFor(t);
+  else { const n = noteOf(t); if (n) { notes = notes.filter(x => x !== n); renderNotes($('nsearch').value); persistNote('del', n); } }
+  updateMarks();
+}
+function saveNoteFor(t) {
+  t.anahtar = planKey(t);
+  const body = planText(t).slice(0, 40000), first = (meaningful(body.replace(/^.*\n/, ''))[0] || '').slice(0, 140);
+  refresh(t, true);
+  const h = t.yardim ? null : cleanHtml(t);
+  const n = noteOf(t);
+  if (n) { Object.assign(n, { b: body, p: first, h, ic: t.icon, sig: t._sig }); renderNotes('', n); persistNote('upd', n); return; }
+  addNote({ t: t.sum ? T('Gün sonu özeti') : t.title, key: t.anahtar, at: new Date().toISOString(), p: first, b: body, h, ic: t.icon, sig: t._sig, sum: !!t.sum }, t.el);
+}
+function cleanHtml(t) {
+  let c;
+  if (t.sayfa) {
+    const ed = t.body.querySelector('.ed');
+    c = document.createElement('div');
+    c.innerHTML = '<div class="blk full"><div class="ed" data-noi18n></div></div>';
+    c.querySelector('.ed').innerHTML = ed ? ed.innerHTML : '';
+  } else c = t.body.cloneNode(true);
+  c.removeAttribute('contenteditable');
+  c.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable'));
+  c.querySelectorAll('.mermaid').forEach(m => {
+    m.textContent = m.dataset.src || m.textContent;
+    ['data-done', 'data-processed', 'data-bekle', 'data-busy', 'data-vis', 'data-kaynak'].forEach(a => m.removeAttribute(a));
+  });
+  c.querySelectorAll('.isr-rozet').forEach(e => e.remove());
+  c.querySelectorAll('.isr, .isr-node, .rise').forEach(e => e.classList.remove('isr', 'isr-node', 'rise'));
+  c.querySelectorAll('img').forEach(im => { if ((im.getAttribute('src') || '').length > 400000) { const s = document.createElement('span'); s.textContent = '🖼 ' + (im.alt || ''); im.replaceWith(s); } });
+  return c.innerHTML;
+}
+
+/* ----- Yeni sayfa = ortadaki listenin en üstüne yeni kart; hiçbiri gizlenmez ----- */
+function newPlan(title, icon, closable = true, opts = {}) {
+  const el = document.createElement('article');
+  el.className = 'plan' + (opts.anim === false ? '' : ' rise');
+  el.innerHTML = '<header class="ph"><span class="pi"></span><div class="pt"><b class="ptitle"></b><div class="pmeta"></div></div>' +
+    '<div class="pa"><button class="pk">' + T('Kopyala') + '</button><button class="po">' + T('Aç') + '</button>' +
+    (closable ? '<b class="x">✕</b>' : '') + '</div></header>' +
+    '<div class="dec"><span class="dq" data-noi18n></span><button class="dbtn dupd" data-s="upd" hidden>↻ ' + T('Güncelle') + '</button>' +
+    '<button class="dbtn yes" data-s="yes">✔ ' + T('Kaydet') + '</button>' +
+    '<button class="dbtn no" data-s="no">✕ ' + T('Kaydetme') + '</button></div>' +
+    '<div class="pprev"><div class="ptx" data-noi18n></div><div class="ptags" data-noi18n></div></div><div class="wbody"></div>';
+  el.querySelector('.pi').textContent = icon;
+  el.querySelector('.ptitle').textContent = title;
   const tb = document.createElement('div'); tb.className = 'tabx';
-  tb.innerHTML = '<span></span>' + (closable ? '<b class="x">✕</b>' : '');
-  tb.querySelector('span').textContent = icon + ' ' + title;
-  tabsEl.appendChild(tb);
-  const t = { id: ++tid, title, icon, body, tb };
-  tabs.push(t);
+  tb.innerHTML = '<i class="tsv"></i><span class="tt"></span>' + (closable ? '<b class="x">✕</b>' : '');
+  tb.querySelector('.tt').textContent = icon + ' ' + title;
+  const t = { id: ++tid, title, icon, el, tb, body: el.querySelector('.wbody'), at: opts.at || new Date(), open: false, closable, save: 'ask' };
+  tabs.unshift(t);
+  stack.prepend(el);
+  el.addEventListener('click', e => {
+    const db = e.target.closest('.dbtn');
+    if (db) { setDecision(t, db.dataset.s); markActive(t); return; }
+    if (e.target.closest('.ph .x')) { closeTab(t); return; }
+    const pk = e.target.closest('.pk');
+    if (pk) { copyText(planText(t, true), pk, T('Kopyala')); markActive(t); return; }
+    if (e.target.closest('.ph')) { const was = t.open; activate(t); setOpen(t, !was); return; }
+    markActive(t);
+  });
   tb.onclick = e => { if (e.target.classList.contains('x')) { e.stopPropagation(); closeTab(t); } else activate(t); };
-  activate(t);
+  /* sayfanın içi değişince (sayfalar.js, pano.js, düzenleme) kart önizlemesi ve karar çubuğu kendiliğinden tazelenir */
+  t.mo = new MutationObserver(ms => {
+    if (ms.every(m => { const n = m.target.nodeType === 1 ? m.target : m.target.parentElement; return n && n.closest('.mermaid'); })) return;
+    if (t.editing) ms.forEach(m => { const n = m.target.nodeType === 1 ? m.target : m.target.parentElement; const k = n && !n.closest('.mermaid') && n.closest('.blk[data-src]'); if (k) delete k.dataset.src; });   /* düzenlenen bloğun ham Markdown kaynağı artık geçersiz */
+    clearTimeout(t._rt); t._rt = setTimeout(() => refresh(t), 350);
+  });
+  t.mo.observe(t.body, { childList: true, subtree: true, characterData: true });
+  t.tmo = new MutationObserver(() => syncTitle(t));
+  t.tmo.observe(tb.querySelector('.tt'), { childList: true, characterData: true, subtree: true });
+  setOpen(t, opts.open !== false && curView !== 'grid', true);
+  updateDec(t);
+  markActive(t);
+  if (opts.scroll !== false) stack.scrollTop = 0;
   return t;
 }
+function syncTitle(t) {
+  if (!tabs.includes(t)) return;
+  const pt = t.el.querySelector('.ptitle'); pt.textContent = t.title;
+  if (t.tb.dataset.noi18n) pt.dataset.noi18n = '1';
+  if (t === active) pill.textContent = 'Şu an: ' + t.title;
+  renderRail();
+}
+function setOpen(t, v, quiet) {
+  t.open = v; t.el.classList.toggle('open', v);
+  t.el.querySelector('.po').textContent = v ? T('Daralt') : T('Aç');
+  if (v) renderPending(t);
+  if (!quiet) { renderRail(); updateCounts(); }
+}
+let mq = Promise.resolve();
+function renderPending(t) {
+  if (!t.body.getClientRects().length) return;
+  t.body.querySelectorAll('.mermaid').forEach(m => {
+    if (m.dataset.busy) return;
+    const lazim = !m.dataset.done || (m.dataset.vis === '0');
+    if (!lazim) return;
+    delete m.dataset.bekle;
+    if (m.dataset.done) { m.removeAttribute('data-processed'); m.textContent = m.dataset.src || m.textContent; delete m.dataset.done; }
+    mq = mq.then(() => document.fonts && document.fonts.ready).catch(() => { }).then(() => drawMermaid(m)).catch(() => { });
+  });
+}
+/* Dışarıdan (isaret.js, pano.js) çağrılan: sayfayı seçer; kart görünümlerinde kapalıysa açar */
 function activate(t) {
-  tabs.forEach(x => { x.body.style.display = x === t ? 'grid' : 'none'; x.tb.classList.toggle('on', x === t); });
-  active = t; pill.textContent = 'Şu an: ' + t.title;
-  t.tb.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (t && !t.open && curView !== 'ws' && curView !== 'tab') setOpen(t, true, true);
+  markActive(t);
+}
+function markActive(t) {
+  active = t;
+  tabs.forEach(x => x.el.classList.toggle('act', x === t));
+  pill.textContent = t ? 'Şu an: ' + t.title : 'Şu an: —';
+  renderRail(); updateCounts();
+  if (t) renderPending(t);
 }
 function closeTab(t) {
-  t.body.remove(); t.tb.remove(); tabs = tabs.filter(x => x !== t);
+  if (!tabs.includes(t)) return;
+  clearTimeout(t._rt); t.mo.disconnect(); t.tmo.disconnect();
+  t.el.remove(); t.tb.remove(); tabs = tabs.filter(x => x !== t);
   document.querySelectorAll('.chip').forEach(c => { if (+c.dataset.tab === t.id) c.remove(); });
-  if (active === t) activate(tabs[tabs.length - 1]);
+  if (active === t) { if (tabs.length) activate(tabs[0]); else { active = null; pill.textContent = 'Şu an: —'; renderRail(); updateCounts(); } }
+  else { renderRail(); updateCounts(); }
 }
 function findTab(title) { return tabs.find(t => t.title === title); }
+function newTab(title, icon, closable = true) {
+  const t = newPlan(title, icon, closable, {});
+  setTimeout(() => { if (tabs.includes(t) && !t.sayfa && !t.yardim && !t.sum && document.body.classList.contains('go')) flashNew(); }, 0);
+  return t;
+}
+function updateCounts() { $('pcount').textContent = tabs.length; $('ocount').textContent = tabs.filter(p => p.open).length; $('rcnt').textContent = tabs.length; }
 
-/* Ana sekme: bu prototipin anlatımı */
-const main = newTab('Muratus Pano', '🏠', false);
-main.body.innerHTML = `
-  <div class="full fx"><h1>Muratus Pano — Prototip 2</h1>
-    <div class="meta">Muratus Fare anlatıyor · beğenirseniz "notlara kaydedelim" deyin</div></div>
-  <div class="blk fx"><button class="cp">Kopyala</button><h3>Nasıl kullanılır</h3>
-    <ul>
-      <li><b>📎</b> düğmesiyle ya da sürükleyip bırakarak dosya eklersiniz; içi yeni sekmede pano olarak açılır.</li>
-      <li>Üstteki <b>Nasıl açayım?</b> seçeneklerinden istediğinizi seçersiniz: olduğu gibi, özet, tablo, şema, adım adım.</li>
-      <li><b>💾 Notlara kaydet</b> o sekmeyi sağdaki notlara geçirir; notlar günlere göre durur.</li>
-      <li><b>🌙 Bugün yeter</b> günün kısa özetini çıkarır; <b>📘 İlk bak</b> açılışta okunacak kuralları gösterir.</li>
-    </ul></div>
-  <div class="blk fx"><button class="cp">Kopyala</button><h3>Yapılacaklar listesi</h3>
-    <ul class="chk">
-      <li class="d"><i></i><span>Sesle konuşma açık altta kalsın</span></li>
-      <li class="d"><i></i><span>Dosya ekleme: ataç ve sürükle bırak</span></li>
-      <li class="d"><i></i><span>Eklenen dosya altta etiket olarak</span></li>
-      <li class="d"><i></i><span>Dosyanın içi ortada pano şeklinde</span></li>
-      <li class="d"><i></i><span>Özet, tablo, şema, adım adım, olduğu gibi</span></li>
-      <li class="d"><i></i><span>Açılan dosya da notlara kaydedilir</span></li>
-      <li class="d"><i></i><span>Notlar günlere göre: Bugün, Dün, daha eski</span></li>
-      <li class="d"><i></i><span>İlk bakılacak MD ve gün sonu özeti</span></li>
-      <li class="now"><i></i><span>Gerçek sürüm: mu-ra OS'a yazmak (kurulumda)</span></li>
-    </ul></div>
-  <div class="blk full fx"><button class="cp">Kopyala</button><h3>Şema</h3>
-    <div class="mermaid">
-flowchart LR
-  A([Siz konuşursunuz]) --> B[Muratus Fare ortada anlatır]
-  F([Dosya ya da link eklersiniz]) --> B
-  B --> C{Beğendiniz mi?}
-  C -- Notlara kaydedelim --> D[Sağdaki Kayıtlı Notlar]
-  D --> E([mu-ra OS])
-  G([Bugün yeter]) --> H[Gün sonu özeti]
-  H --> E
-  E --> I([Ertesi gün: İlk bak])
-    </div></div>`;
-main.body.querySelectorAll('.mermaid').forEach(drawMermaid);
+/* Kartın kısa önizlemesi + etiketleri (içerikten kendisi çıkarılır) */
+const dayTxt = d => dayKey(d) === dayKey(new Date()) ? T('bugün') + ' ' + hm(d) : trDate(d) + ' ' + hm(d);
+function refresh(t, now) {
+  if (!tabs.includes(t)) return;
+  clearTimeout(t._rt);
+  t.body.querySelectorAll('.mermaid:not([data-src])').forEach(m => { if (!m.querySelector('svg')) m.dataset.src = m.textContent.trim(); });
+  const blks = [...t.body.querySelectorAll('.blk')].filter(b => !b.classList.contains('modes'));
+  const tags = [];
+  if (t.body.querySelector('.mermaid')) tags.push('🔀 ' + T('Şema'));
+  if (t.body.querySelector('table')) tags.push('📊 ' + T('Tablo'));
+  const chk = t.body.querySelectorAll('ul.chk li, ul.yk li');
+  if (chk.length) tags.push('☑ ' + T('Liste') + ' ' + t.body.querySelectorAll('ul.chk li.d, ul.yk li.d').length + '/' + chk.length);
+  if (t.body.querySelector('pre')) tags.push('‹› ' + T('Metin'));
+  if (t.body.querySelector('img')) tags.push('🖼 ' + T('Resim'));
+  tags.push(blks.length + ' ' + T('blok'));
+  const texts = [];
+  for (const b of blks) {
+    for (const n of b.querySelectorAll('p, li:not(.d)')) {
+      const s = n.textContent.trim(); if (s && !texts.includes(s)) texts.push(s);
+      if (texts.length >= 3) break;
+    }
+    if (texts.length >= 3) break;
+  }
+  if (!texts.length) { const th = t.body.querySelector('th'); if (th) texts.push([...t.body.querySelectorAll('th')].map(x => x.textContent).join(' · ')); }
+  if (!texts.length) { const ed = t.body.querySelector('.ed'); const s = (ed ? ed.textContent : '').replace(/\s+/g, ' ').trim(); if (s) texts.push(s); }
+  t.el.querySelector('.ptx').textContent = texts.join('  ·  ').slice(0, 220) || T('Henüz içerik yok.');
+  t.el.querySelector('.ptags').innerHTML = tags.map(x => '<span class="ptag">' + esc(x) + '</span>').join('');
+  t.el.querySelector('.pmeta').textContent = dayTxt(t.at) + ' · ' + blks.length + ' ' + T('blok');
+  const pt = t.el.querySelector('.ptitle'); pt.textContent = t.title; if (t.tb.dataset.noi18n) pt.dataset.noi18n = '1';
+  t._sig = sigOf(t);
+  if (t.open) renderPending(t);
+  updateDec(t);
+  if (t === active) renderWs();
+  if (filterQ) applyFilter();
+}
+
+/* Sol "Planlar" listesi (Kart listesi / Kart ızgarası görünümlerinde) */
+function renderRail() {
+  rlist.innerHTML = '';
+  const q = filterQ;
+  tabs.forEach(t => {
+    if (q && t.el.classList.contains('hid')) return;
+    const r = document.createElement('div'); r.className = 'ri' + (t === active ? ' on' : '') + (t.open ? ' open' : '');
+    r.innerHTML = '<span class="dot"></span><span class="ric"></span><span class="rit"></span><i class="sv"></i><i class="rtm"></i>';
+    const sv = r.querySelector('.sv'); sv.textContent = SVI[t.save]; sv.className = 'sv ' + t.save;
+    sv.title = { yes: T('Kayıtlı'), no: T('Kaydedilmeyecek'), ask: T('Karar bekliyor') }[t.save];
+    r.querySelector('.ric').textContent = t.icon;
+    const rt = r.querySelector('.rit'); rt.textContent = t.title; if (t.tb.dataset.noi18n) rt.dataset.noi18n = '1';
+    r.querySelector('.rtm').textContent = hm(t.at);
+    r.title = t.title;
+    r.onclick = () => { setOpen(t, true, true); activate(t); t.el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    rlist.appendChild(r);
+  });
+  if (!rlist.children.length) rlist.innerHTML = '<div class="empty">' + esc(T('Plan yok.')) + '</div>';
+  renderTabs();
+}
+/* Sekmeli (eski) görünümün üst şeridi: sekmeler kalıcıdır (t.tb) */
+function renderTabs() {
+  renderWs();
+  const w = $('wtabs');
+  tabs.slice().reverse().forEach((t, i) => {
+    const sv = t.tb.querySelector('.tsv'); sv.textContent = SVI[t.save]; sv.className = 'tsv ' + t.save;
+    t.tb.classList.toggle('on', t === active);
+    if (w.children[i] !== t.tb) w.insertBefore(t.tb, w.children[i] || null);
+  });
+  if (active && curView === 'tab') requestAnimationFrame(() => active.tb.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+}
+function applyFilter() {
+  const q = filterQ.toLowerCase();
+  tabs.forEach(t => t.el.classList.toggle('hid', !!q && !(t.title + ' ' + t.el.textContent).toLowerCase().includes(q)));
+  renderRail();
+}
+$('rsearch').oninput = e => { filterQ = e.target.value.trim(); applyFilter(); };
+
+/* Görünüm düğmeleri */
+function setView(v, sakla) {
+  curView = v; const wk = $('work');
+  wk.classList.remove('tabmode', 'wsmode', 'vmode-ws', 'vmode-tab', 'vmode-list', 'vmode-grid'); wk.classList.add('vmode-' + v);
+  if (v === 'tab' || v === 'ws') wk.classList.add('tabmode');
+  if (v === 'ws') wk.classList.add('wsmode');
+  stack.classList.remove('grid', 'list'); stack.classList.add(v === 'grid' ? 'grid' : 'list'); stack.dataset.view = v;
+  if (v === 'grid') tabs.forEach(t => setOpen(t, false, true)); /* ızgarada kartlar küçük başlar; açılan kart tam satır kaplar */
+  [['vWs', 'ws'], ['vTab', 'tab'], ['vList', 'list'], ['vGrid', 'grid']].forEach(([id, k]) => $(id).classList.toggle('on', k === v));
+  if (sakla !== false) { try { localStorage.setItem('muratusPano.gorunum', v); } catch (e) {} }
+  tabs.forEach(renderPending); markActive(active); renderWs();
+  if (v === 'list' && active) active.el.scrollIntoView({ block: 'nearest' });
+}
+$('vWs').onclick = () => setView('ws'); $('vTab').onclick = () => setView('tab'); $('vList').onclick = () => setView('list'); $('vGrid').onclick = () => setView('grid');
+$('openAll').onclick = () => { tabs.forEach(t => setOpen(t, true, true)); renderRail(); updateCounts(); };
+$('closeAll').onclick = () => { tabs.forEach(t => setOpen(t, false, true)); renderRail(); updateCounts(); };
+
+/* ----- Çalışma alanı: seçili tek sayfa, tam genişlikte ----- */
+function renderWs() {
+  const sel = $('wsSel'); if (!sel) return;
+  const eb = $('wsEdit');
+  if (eb) {
+    const duz = !!(active && active.editing);
+    eb.classList.toggle('on', duz);
+    eb.textContent = duz ? '✔ ' + T('Düzenlemeyi bitir') : '✎ ' + T('Düzenle');
+    eb.disabled = !active || !!active.sayfa;
+  }
+  sel.innerHTML = '';
+  tabs.forEach(t => {
+    const o = document.createElement('option'); o.value = t.id;
+    o.textContent = SVI[t.save] + '  ' + t.icon + ' ' + t.title; if (t === active) o.selected = true;
+    sel.appendChild(o);
+  });
+  const wt = $('wsTitle');
+  wt.textContent = active ? active.icon + ' ' + active.title : T('Açık sayfa yok');
+  if (active && active.tb.dataset.noi18n) wt.dataset.noi18n = '1'; else delete wt.dataset.noi18n;
+  const pm = active && active.el.querySelector('.pmeta');
+  $('wsMeta').textContent = active ? (pm ? pm.textContent + ' · ' : '') + T('Çalışma alanı: seçili sayfa tam genişlikte') : '';
+}
+$('wsSel').dataset.noi18n = '1';
+$('wsSel').onchange = e => { const t = tabs.find(x => String(x.id) === e.target.value); if (t) { setOpen(t, true, true); activate(t); } };
+function flashNew(txt) {
+  const b = $('wsNew'); b.textContent = T(txt || '✨ Yeni sayfa geldi'); b.hidden = false; clearTimeout(wsNewTimer);
+  wsNewTimer = setTimeout(() => { b.hidden = true; }, 9000);
+}
+function setEdit(t, v) {
+  if (!t || t.sayfa) return;
+  t.editing = v; t.el.classList.toggle('editing', v);
+  if (v) { t.body.setAttribute('contenteditable', 'true'); t.body.querySelectorAll('.mermaid,.cp,.cp2').forEach(e => e.setAttribute('contenteditable', 'false')); }
+  else { t.body.removeAttribute('contenteditable'); t.body.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); refresh(t); }
+  renderWs();
+}
+$('wsEdit').onclick = () => { if (active) setEdit(active, !active.editing); };
+
+/* Yeni istek (yazı kutusundan) = ortada yeni, geniş bir sayfa; üstünde birlikte çalışılır */
+function makeRequestPage(v) {
+  const base = T('İstek') + ': ' + v.replace(/\s+/g, ' ').slice(0, 40); let title = base, k = 2;
+  while (findTab(title)) title = base + ' #' + k++;
+  const t = newTab(title, '📝');
+  t.tb.dataset.noi18n = '1';
+  t.body.innerHTML = '<div class="blk full"><button class="cp">' + T('Kopyala') + '</button><h3>' + esc(T('Çalışma sayfası')) + '</h3><p><br></p>' +
+    '<div class="note">' + esc(T('Buraya notlarınızı yazabilirsiniz. Muratus Fare\'nin cevabı ayrı bir sayfa olarak gelir; beğenirseniz yukarıdan ✔ Kaydet deyin.')) + '</div></div>';
+  refresh(t); setEdit(t, true);
+  flashNew('✨ Yeni sayfa geldi');
+  return t;
+}
 
 /* İşaretli listeler tıklanınca işaretlensin */
-bodies.addEventListener('click', e => {
-  const li = e.target.closest('ul.chk li'); if (li && !e.target.classList.contains('cp')) li.classList.toggle('d');
+stack.addEventListener('click', e => {
+  const li = e.target.closest('ul.chk li');
+  if (li && !e.target.classList.contains('cp') && !li.closest('.plan.editing')) {
+    li.classList.toggle('d'); const p = tabs.find(x => x.body.contains(li)); if (p) refresh(p);
+  }
 });
+
+/* Ana (karşılama) sayfa: sayfalar.js açılışta yerine kayıtlı sayfaları koyar ve bunu kaldırır */
+const main = newPlan('Muratus Pano', '🏠', false, { anim: false, open: false, scroll: false });
+main.body.innerHTML = '<div class="blk full"><h3>Muratus Pano</h3><p>…</p></div>';
 
 /* =================== Kopyala =================== */
 function blockText(b) {
   const m = b.querySelector('.mermaid'); if (m && m.dataset.src) return m.dataset.src;
   const tb = b.querySelector('table');
-  if (tb) return [...tb.querySelectorAll('tr')].map(r => [...r.children].map(c => c.innerText).join('\t')).join('\n');
+  if (tb) return [...tb.querySelectorAll('tr')].map(r => [...r.children].map(c => c.textContent).join('\t')).join('\n');
   const c = b.cloneNode(true); c.querySelectorAll('.cp, h3').forEach(x => x.remove());
   c.querySelectorAll('ul.chk li').forEach(li => li.prepend(li.classList.contains('d') ? '[x] ' : '[ ] '));
-  return c.innerText.trim();
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;white-space:pre-wrap'; host.appendChild(c); document.body.appendChild(host);
+  const out = (c.innerText || c.textContent).trim(); host.remove(); return out;
 }
-bodies.addEventListener('click', e => { if (e.target.classList.contains('cp')) copyText(blockText(e.target.parentElement), e.target, 'Kopyala'); });
-$('copyAll').onclick = e =>
-  copyText([...active.body.querySelectorAll('.blk')].map(b => (b.querySelector('h3')?.textContent || '') + '\n' + blockText(b)).join('\n\n'), e.target, 'Hepsini kopyala');
+function planText(t, withTitle) {
+  const body = [...t.body.querySelectorAll('.blk')].filter(b => !b.classList.contains('modes'))
+    .map(b => (b.querySelector('h3')?.textContent || '') + '\n' + blockText(b)).join('\n\n');
+  return withTitle ? t.title + '\n\n' + body : body;
+}
+stack.addEventListener('click', e => { if (e.target.classList.contains('cp')) copyText(blockText(e.target.parentElement), e.target, T('Kopyala')); });
+$('copyAll').onclick = e => copyText(tabs.map(t => '## ' + t.title + '\n\n' + planText(t)).join('\n\n---\n\n'), e.target, 'Hepsini kopyala');
 
 /* =================== Dosya ekleme =================== */
 const TEXT_RE = /\.(txt|md|markdown|csv|tsv|json|log|ini|cfg|conf|ya?ml|xml|html?|css|js|ts|py|ps1|bat|cmd|sh|sql|reg)$/i;
@@ -607,33 +1057,51 @@ ask.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e
 $('send').onclick = send;
 function send() {
   const v = ask.value.trim(); if (!v) return;
+  /* Çalışma alanında yeni istek = ortada yeni geniş sayfa; diğer görünümlerde seçili sayfaya eklenir */
+  let host = active, yeni = false;
+  if (curView === 'ws' || !host) { host = makeRequestPage(v); yeni = true; }
   const b = document.createElement('div'); b.className = 'blk you full rise';
   b.innerHTML = '<button class="cp">Kopyala</button><h3>Sizden geldi</h3><p class="v"></p><div class="wait">⏳ Muratus Fare bakıyor…</div>';
   const pEl = b.querySelector('.v');
   if (/^https?:\/\/\S+$/i.test(v)) { const a = document.createElement('a'); a.href = v; a.target = '_blank'; a.textContent = v; pEl.appendChild(a); }
   else pEl.textContent = v;
-  active.body.insertBefore(b, active.body.children[1] || null); active.body.scrollTop = 0;
+  host.body.insertBefore(b, yeni ? host.body.firstChild : (host.body.children[1] || null)); host.body.scrollTop = 0;
+  if (!host.open) setOpen(host, true);
   ask.value = ''; ask.style.height = '44px';
   setTimeout(() => { const w = b.querySelector('.wait'); w.className = 'wait ok'; w.textContent = '✔ Baktım, anlatımı burada açacağım (prototip)'; }, 1600);
 }
 
 /* =================== Kayıtlı notlar (günlere göre) =================== */
 const KEY = 'muratusPano.notlar.v2', SKEY = 'muratusPano.gunsonu.v2';
-const daysAgo = (n, h, m) => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(h, m, 0, 0); return d.toISOString(); };
-let notes = [];
-const saveNotes = () => localStorage.setItem(KEY, JSON.stringify(notes));
+/* Notların kalıcı yeri: tarayıcıda yerel; Electron'da pano.js bunları mu-ra OS dosyalarına bağlar */
+var noteIO = {
+  add: async n => { saveNotes(); return null; },
+  upd: async n => { saveNotes(); return null; },
+  del: async n => { saveNotes(); return null; }
+};
+const saveNotes = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} };
 const nlist = $('nlist'), cnt = $('cnt');
+function persistNote(kind, n) {
+  return Promise.resolve().then(() => noteIO[kind](n)).then(l => {
+    if (Array.isArray(l)) { notes = l; updateMarks(); renderNotes($('nsearch').value); }
+  }).catch(e => { alert(T('Not kaydedilemedi') + ': ' + (e && e.message || e)); });
+}
 function groupName(iso) {
   const d = new Date(iso), a = new Date(dayKey(new Date())), b = new Date(dayKey(d)), n = Math.round((a - b) / 864e5);
   return n === 0 ? 'BUGÜN' : n === 1 ? 'DÜN' : (d.getDate() + ' ' + ayAd[d.getMonth()]).toUpperCase();
 }
 function card(n, isNew) {
   const el = document.createElement('div'); el.className = 'nc' + (n.sum ? ' sum' : '') + (isNew ? ' new' : '');
-  el.innerHTML = '<div class="nh"><b></b><span></span></div><p></p><div class="na"><button class="c">Kopyala</button><button class="o">Aç</button><span class="os">✔ mu-ra OS</span></div><pre></pre>';
+  el.innerHTML = '<div class="nh"><b></b><span></span></div><p></p><div class="na"><button class="c">Kopyala</button><button class="o">Aç</button><button class="g">⤢ Büyük aç</button><span class="os">✔ mu-ra OS</span></div><pre></pre>';
   el.querySelector('b').textContent = (n.sum ? '🌙 ' : '') + n.t; el.querySelector('span').textContent = hm(new Date(n.at));
   el.querySelector('p').textContent = n.p; el.querySelector('pre').textContent = n.b;
-  el.querySelector('.o').onclick = () => { el.classList.toggle('open'); el.querySelector('.o').textContent = el.classList.contains('open') ? 'Kapat' : 'Aç'; };
-  el.querySelector('.c').onclick = e => copyText(n.t + '\n\n' + n.b, e.target, 'Kopyala');
+  const gb = el.querySelector('.g');
+  gb.onclick = e => { e.stopPropagation(); openNoteBig(n); };
+  el.title = T('Tıklayın: ortada büyük çalışma sayfası olarak açılır');
+  gb.title = T('Ortada büyük çalışma sayfası olarak aç');
+  el.onclick = e => { if (e.target.closest('button') || e.target.closest('pre')) return; openNoteBig(n); };
+  el.querySelector('.o').onclick = () => { el.classList.toggle('open'); el.querySelector('.o').textContent = el.classList.contains('open') ? T('Kapat') : T('Aç'); };
+  el.querySelector('.c').onclick = e => copyText(n.t + '\n\n' + n.b, e.target, T('Kopyala'));
   el.querySelector('.os').title = 'Prototip: gerçek sürümde mu-ra OS > Günlük klasörüne yazılır';
   if (isNew) setTimeout(() => el.classList.remove('new'), 2600);
   return el;
@@ -641,7 +1109,7 @@ function card(n, isNew) {
 function renderNotes(q = '', fresh = null) {
   nlist.innerHTML = ''; let last = null;
   notes.slice().sort((a, b) => new Date(b.at) - new Date(a.at))
-    .filter(n => (n.t + n.p + n.b).toLowerCase().includes(q.toLowerCase()))
+    .filter(n => ((n.t || '') + (n.p || '') + (n.b || '')).toLowerCase().includes(q.toLowerCase()))
     .forEach(n => {
       const g = groupName(n.at);
       if (g !== last) { const h = document.createElement('div'); h.className = 'ngroup';
@@ -654,21 +1122,38 @@ function renderNotes(q = '', fresh = null) {
 renderNotes();
 $('nsearch').oninput = e => renderNotes(e.target.value);
 
-function addNote(n) {
-  const from = active.body.getBoundingClientRect(), to = nlist.getBoundingClientRect();
-  const g = document.createElement('div'); g.className = 'ghost'; g.textContent = '💾 ' + n.t;
-  Object.assign(g.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px', opacity: .95 });
+function addNote(n, srcEl) {
+  if (n.sum) notes = notes.filter(x => !(x.sum && dayKey(new Date(x.at)) === dayKey(new Date(n.at))));
+  notes.push(n); updateMarks();
+  const from = (srcEl || (active && active.el) || stack).getBoundingClientRect(), to = nlist.getBoundingClientRect();
+  const g = document.createElement('div'); g.className = 'ghost'; g.dataset.noi18n = '1'; g.textContent = '💾 ' + n.t;
+  Object.assign(g.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: Math.min(from.height, 120) + 'px', opacity: .95 });
   document.body.appendChild(g);
   requestAnimationFrame(() => requestAnimationFrame(() => Object.assign(g.style,
     { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: '70px', opacity: .6 })));
-  setTimeout(() => { g.remove(); notes.push(n); saveNotes(); $('nsearch').value = ''; renderNotes('', n); nlist.scrollTop = 0; }, 950);
+  persistNote('add', n);
+  setTimeout(() => { g.remove(); $('nsearch').value = ''; renderNotes('', notes.find(x => x.at === n.at && x.t === n.t)); nlist.scrollTop = 0; }, 950);
 }
-$('save').onclick = () => {
-  const blocks = [...active.body.querySelectorAll('.blk')].filter(b => !b.classList.contains('modes'));
-  const body = blocks.map(b => (b.querySelector('h3')?.textContent || '') + '\n' + blockText(b)).join('\n\n').slice(0, 6000);
-  const first = meaningful(body.replace(/^.*\n/, ''))[0] || '';
-  addNote({ t: active.title, at: new Date().toISOString(), p: first.slice(0, 140), b: body });
-};
+$('save').onclick = () => { if (active) setDecision(active, 'yes'); };
+
+/* Sağdaki küçük nota tıklayınca: o not ortada BÜYÜK sayfa olarak açılır (kaydedilen hâliyle: düzenleme, tablo, şema) */
+function openNoteBig(n) {
+  setView('ws');
+  n.key = n.key || ('n:' + n.at + ':' + n.t);
+  let t = tabs.find(x => planKey(x) === n.key);
+  if (!t) {
+    t = newPlan(n.t, n.ic || (n.sum ? '🌙' : '📝'), true, { open: true, scroll: false });
+    t.anahtar = n.key; if (n.sum) t.sum = true;
+    t.body.innerHTML = n.h || ('<div class="blk full"><button class="cp">' + T('Kopyala') + '</button><h3>' + esc(n.t) + '</h3>' + md(n.b || '') + '</div>');
+    t.body.querySelectorAll('.mermaid').forEach(m => { ['data-processed', 'data-done', 'data-bekle', 'data-busy', 'data-vis'].forEach(a => m.removeAttribute(a)); });
+    refresh(t);
+    if (n.sig !== t._sig) { n.sig = t._sig; persistNote('upd', n); }
+    updateMarks();
+  }
+  setOpen(t, true, true); activate(t); t.body.scrollTop = 0;
+  flashNew('↩ Kayıtlı nottan büyük sayfa açıldı');
+  return t;
+}
 
 /* =================== İlk bak =================== */
 const ILK_BAK = `# Muratus Fare – önce bunu oku
@@ -711,10 +1196,13 @@ $('yeter').onclick = () => {
   t.body.innerHTML = `<div class="full rise"><h1>🌙 Gün sonu özeti</h1><div class="meta">Gerçek sürümde: mu-ra OS › Günlük › ${today}.md · ertesi gün sadece buna bakılır</div></div>
     <div class="blk night full rise"><button class="cp">Kopyala</button><h3>Bugün ne yaptık</h3>${md(mdText.replace(/^# .*\n/, ''))}</div>
     <div class="blk full rise"><button class="cp">Kopyala</button><h3>Dosyaya yazılacak hali</h3><pre>${esc(mdText)}</pre></div>`;
-  const ex = notes.find(n => n.sum && dayKey(new Date(n.at)) === today); if (ex) { notes = notes.filter(n => n !== ex); }
-  setTimeout(() => addNote({ t: 'Gün sonu özeti', at: new Date().toISOString(), p: todays.length + ' iş, kısa liste', b: mdText, sum: true }), 400);
+  t.sum = true; t.anahtar = 'gs:' + today;   /* özet de bir sayfa: sağa ancak Kaydet denirse geçer */
 };
 
+
+/* =================== Başlangıç =================== */
+setView('ws', false);
+updateMarks();
 play();
 </script>
 <script>

@@ -10,6 +10,8 @@ contextBridge.exposeInMainWorld('pano', {
   onIlerleme: cb => ipcRenderer.on('guncelleme-ilerleme', (e, y) => cb(y)),
   sekmeKapat: ad => ipcRenderer.invoke('sekme-kapat', ad),
   notKaydet: n => ipcRenderer.invoke('not-kaydet', n),
+  notDegistir: n => ipcRenderer.invoke('not-degistir', n),
+  notSil: n => ipcRenderer.invoke('not-sil', n),
   gunSonu: (g, md) => ipcRenderer.invoke('gun-sonu', g, md),
   gonder: t => ipcRenderer.invoke('gonder', t),
   ekKaydet: file => {

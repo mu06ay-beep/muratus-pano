@@ -107,9 +107,12 @@
     if (t.sayfa) {
       const ed = t.body.querySelector('.ed'), metin = ed ? ed.innerText.trim() : '';
       const baslik = t.body.querySelector('.baslik').value.trim();
-      if (metin) {
+      const durum = stateOf(t);
+      if (durum === 'no') { /* Kaydetme denmiş: not oluşmaz */ }
+      else if (durum === 'yes') { if (metin) saveNoteFor(t); }   /* kayıtlı not son hâline güncellenir */
+      else if (metin) {   /* karar verilmemiş dolu sayfa kaybolmasın: eskisi gibi notlara geçer */
         if (active !== t) activate(t);
-        addNote({ t: baslik || T('Sayfa'), at: new Date().toISOString(), p: metin.split('\n')[0].slice(0, 140), b: metin });
+        addNote({ t: baslik || T('Sayfa'), key: planKey(t), at: new Date().toISOString(), p: metin.split('\n')[0].slice(0, 140), b: metin, h: cleanHtml(t), ic: t.icon }, t.el);
       }
       sayfalar = sayfalar.filter(x => x.id !== t.sayfa); yazHepsi();
     }
