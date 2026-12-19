@@ -22,6 +22,8 @@ contextBridge.exposeInMainWorld('pano', {
   klasorAc: k => ipcRenderer.invoke('klasor-ac', k),
   onIsaret: cb => ipcRenderer.on('isaret', (e, is) => cb(is)),
   youtube: link => ipcRenderer.invoke('youtube', link),
+  benimOku: () => ipcRenderer.invoke('benim-oku'),
+  benimYaz: l => ipcRenderer.invoke('benim-yaz', l),
   yenile: () => ipcRenderer.invoke('yenile'),
   guncellemeKontrol: () => ipcRenderer.invoke('guncelleme-kontrol'),
   guncelle: () => ipcRenderer.invoke('guncelle'),

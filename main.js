@@ -35,6 +35,7 @@ const P = {
   gunsonu: path.join(OSD, 'Gün Sonu'),
   notlar: path.join(OSD, 'Pano', 'notlar.json'),
   isaret: path.join(OSD, 'Pano', 'isaret.json'),
+  benim: path.join(OSD, 'Pano', 'benim-isaretlerim.json'),
   ilk: path.join(OSD, 'ILK-BAK.md'),
   benioku: path.join(OSD, 'Pano', 'BENIOKU.md'),
 };
@@ -204,6 +205,12 @@ ipcMain.handle('youtube', async (e, link) => {
   const f = path.join(d, 'youtube-' + r.id + '.md');
   fs.writeFileSync(f, md, 'utf8');
   return { ...r, dosya: f };
+});
+/* mu-ra'nın kendi işaretleri: Muratus Fare'nin isaret.json dosyasından ayrı, kalıcı dosya */
+ipcMain.handle('benim-oku', () => { try { const j = JSON.parse(oku(P.benim, '[]')); return Array.isArray(j) ? j : []; } catch { return []; } });
+ipcMain.handle('benim-yaz', (e, liste) => {
+  if (!Array.isArray(liste)) return false;
+  try { const gecici = P.benim + '.tmp'; fs.writeFileSync(gecici, JSON.stringify(liste, null, 1), 'utf8'); fs.renameSync(gecici, P.benim); return true; } catch { return false; }
 });
 ipcMain.handle('yenile', () => { if (win) win.webContents.reloadIgnoringCache(); return true; });
 ipcMain.handle('klasor-ac', (e, k) => shell.openPath(P[k] || P.os));
